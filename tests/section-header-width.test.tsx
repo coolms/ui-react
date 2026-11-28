@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act as settle, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SectionHeader, type SectionAction, type SectionHeaderProps } from '../src';
@@ -217,5 +217,35 @@ describe('SectionHeader, giving way (contract section-header, width)', () => {
         old();
         expect(inRow()).toEqual(['add', 'primary', 'more']);
         expect(await moreItems()).toEqual(['Settings', 'Import']);
+    });
+});
+
+describe('SectionHeader, a web font that arrives late', () => {
+    it('measures again once the fonts are in: a title the font made wider gives the actions room to give way', async () => {
+        let resolve: () => void = () => undefined;
+        const listeners: (() => void)[] = [];
+        Object.defineProperty(document, 'fonts', {
+            configurable: true,
+            value: {
+                ready: new Promise<void>((r) => { resolve = r; }),
+                addEventListener: (_: string, f: () => void) => listeners.push(f),
+                removeEventListener: () => undefined,
+            },
+        });
+        try {
+            // Measured in the fallback face the whole row fits (610 at 610); in the web font the title is 264 wide.
+            room = 610;
+            header();
+            expect(labelled()).toEqual(['a', 'b', 'c', 'primary']);
+            WIDTH['title'] = 264;
+            await settle(async () => {
+                resolve();
+                await Promise.resolve();
+            });
+            expect(labelled()).toEqual(['b', 'c', 'primary']);
+        } finally {
+            WIDTH['title'] = 200;
+            delete (document as { fonts?: unknown }).fonts;
+        }
     });
 });

@@ -204,6 +204,21 @@ export function PaneToolbar({ label, actions: given, onAction, status, moreLabel
         watch.observe(box);
         return () => watch.disconnect();
     }, [fit]);
+    // A web font that arrives after the first measuring changes every part's width but not the row's: measure again.
+    useEffect(() => {
+        const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+        if (fonts === undefined) return undefined;
+        let live = true;
+        const again = () => {
+            if (live) fit();
+        };
+        void fonts.ready.then(again);
+        fonts.addEventListener('loadingdone', again);
+        return () => {
+            live = false;
+            fonts.removeEventListener('loadingdone', again);
+        };
+    }, [fit]);
 
     // What is behind ... now: the menu-only actions (a lone one only once another is there), then those the width sent.
     const hiddenNow = behindOf(layout.hidden);

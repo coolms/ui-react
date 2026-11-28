@@ -253,6 +253,21 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
         watch.observe(box);
         return () => watch.disconnect();
     }, [fit]);
+    // A web font that arrives after the first measuring changes every part's width but not the row's: measure again.
+    useEffect(() => {
+        const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+        if (fonts === undefined) return undefined;
+        let live = true;
+        const again = () => {
+            if (live) fit();
+        };
+        void fonts.ready.then(again);
+        fonts.addEventListener('loadingdone', again);
+        return () => {
+            live = false;
+            fonts.removeEventListener('loadingdone', again);
+        };
+    }, [fit]);
 
     /** What is behind More: the menu-only actions (a lone one only once another is there), and those the width sent. */
     function behindOf(l: Layout): ReadonlySet<string> {

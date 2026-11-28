@@ -565,6 +565,16 @@ function probeLayout(): void {
         // A row the contract makes scroll sideways declares it, data-scrolls-sideways; any other is a problem.
         if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute('data-scrolls-sideways')) scrolls.push(name(el));
     }
+    // A row of actions that never wraps holds every part it draws: none passes the row's own edge, inside the viewport or not.
+    for (const rowEl of Array.from(document.querySelectorAll<HTMLElement>('.cms-section-header__row, .cms-pane-toolbar'))) {
+        if (!visible(rowEl)) continue;
+        const edge = rowEl.getBoundingClientRect();
+        for (const part of Array.from(rowEl.querySelectorAll<HTMLElement>('button, h1, [data-meta]'))) {
+            if (!visible(part) || part.closest('[aria-hidden="true"]') !== null) continue;
+            const r = part.getBoundingClientRect();
+            if (r.right > edge.right + 0.5 || r.left < edge.left - 0.5) overflow.push(`${name(part)} past its row [${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(edge.left)}..${Math.round(edge.right)}]`);
+        }
+    }
     const small: string[] = [];
     if (touch) {
         const controls = document.body.querySelectorAll('a[href], button, input, select, textarea, [role="button"], [role="radio"], [role="tab"]');
