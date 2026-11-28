@@ -542,7 +542,8 @@ function Demo(): ReactNode {
  */
 function probeLayout(): void {
     const width = window.innerWidth;
-    const touch = width < 1200;
+    // Touch sizes are a coarse pointer's, at any width: a desktop browser in a narrow window keeps desktop-size buttons.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     const min = 44;
     const name = (el: Element) => {
         const id = el.id ? `#${el.id}` : '';
@@ -573,6 +574,15 @@ function probeLayout(): void {
             if (!visible(part) || part.closest('[aria-hidden="true"]') !== null) continue;
             const r = part.getBoundingClientRect();
             if (r.right > edge.right + 0.5 || r.left < edge.left - 0.5) overflow.push(`${name(part)} past its row [${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(edge.left)}..${Math.round(edge.right)}]`);
+        }
+    }
+    // Under a fine pointer a row of actions keeps desktop-size buttons: an icon-only action at touch size is a fault.
+    const touchSized: string[] = [];
+    if (!touch) {
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>('.cms-section-header__secondary--bare, .cms-section-header__primary--bare, .cms-section-header__more, .cms-pane-toolbar__action--bare, .cms-pane-toolbar__more'))) {
+            if (!visible(el) || el.closest('[aria-hidden="true"]') !== null) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width >= min - 0.5 || r.height >= min - 0.5) touchSized.push(`${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
     }
     const small: string[] = [];
@@ -609,7 +619,7 @@ function probeLayout(): void {
     const host = window.top !== null && window.top !== window ? window.top.document : document;
     const out = host.createElement('pre');
     out.id = 'layout-probe';
-    out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads });
+    out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads, touchSized });
     host.body.appendChild(out);
 }
 

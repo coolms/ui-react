@@ -231,8 +231,9 @@
 /* The parts measured out of sight, in a box of no size: each keeps its own width, and the page none of it. */
 .cms-section-header__measure { position: absolute; top: 0; left: 0; display: flex; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .cms-section-header__measure > span { flex: none; display: inline-flex; }
-/* At tablet and phone widths an action shown as its icon is at least a touch target. */
-@media (max-width: 1199.98px) {
+/* On a touch screen (a coarse pointer) an action shown as its icon is at least a touch target; a desktop browser in a
+   narrow window keeps desktop-size buttons. */
+@media (pointer: coarse) {
     .cms-section-header__secondary--bare, .cms-section-header__primary--bare, .cms-section-header__more { min-width: var(--cms-touch-target-min, 44px); min-height: var(--cms-touch-target-min, 44px); }
 }
 .cms-section-header__primary { display: inline-flex; align-items: center; }
@@ -853,8 +854,9 @@
 .cms-pane-toolbar:has(.cms-pane-toolbar__action:focus-visible > .cms-pane-toolbar__tip), .cms-pane-toolbar:has(.cms-pane-toolbar__action[data-reason-shown] > .cms-pane-toolbar__tip) { overflow: visible; }
 .cms-pane-toolbar__measure { position: absolute; top: 0; left: 0; display: flex; visibility: hidden; pointer-events: none; }
 .cms-pane-toolbar__measure > span, .cms-pane-toolbar__measure > div { flex: none; }
-/* At tablet and phone widths each action is at least a touch target, in the same row. */
-@media (max-width: 1199.98px) {
+/* On a touch screen (a coarse pointer) each action is at least a touch target, in the same row; a desktop browser in a
+   narrow window keeps desktop-size buttons. */
+@media (pointer: coarse) {
     .cms-pane-toolbar__action { min-height: var(--cms-touch-target-min, 44px); }
     .cms-pane-toolbar__action--bare, .cms-pane-toolbar__more { min-width: var(--cms-touch-target-min, 44px); min-height: var(--cms-touch-target-min, 44px); }
 }
