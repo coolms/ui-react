@@ -16,6 +16,7 @@
 // With --shots=<dir>, each reading also saves a screenshot of the frame, cropped to its width and height, as
 // <dir>/<screen>-<light|dark>-<width>.png: the screens a reviewer looks at are the screens this check measured.
 // --screens=mail,chat/0 and --widths=390,768 narrow a run while a layout is being fixed; the gate runs them all.
+// --pointer=fine reads every width with a mouse: a row of actions keeps its desktop-size buttons, and one at touch size is FOUND.
 //
 // The browser: $CHROME, else the first of google-chrome, google-chrome-stable, chromium, chromium-browser on the PATH,
 // else Chrome on Windows from WSL. No browser, or no answer from it, is UNEVALUABLE -- never a pass.
@@ -32,7 +33,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'demo', 'dist')
 const WINDOWS_CHROME = '/mnt/c/Program Files/Google/Chrome/Application/chrome.exe';
 
 /** The demo's screens, each at a place its address names. */
-export const SCREENS = ['mail/folders', 'mail', 'mail/0', 'chat', 'chat/0', 'calls', 'signin', 'notifications', 'shell', 'shell/drive', 'shell/mail', 'shell/filtered', 'shell/filter-in-more'];
+export const SCREENS = ['mail/folders', 'mail', 'mail/0', 'chat', 'chat/0', 'calls', 'signin', 'notifications', 'shell', 'shell/drive', 'shell/mail', 'shell/filtered', 'shell/filter-in-more', 'headers'];
+/** --pointer=fine: every width read with a mouse, as a desktop browser in a narrow window (touch sizes are a coarse pointer's). */
+const FINE_POINTER = process.argv.includes('--pointer=fine');
 /** The widths of the layout: desktop, two tablet widths, phone. */
 export const WIDTHS = [1440, 1024, 768, 390];
 /** The breakpoint-desktop token: below it the layout is a touch screen's. */
@@ -104,8 +107,9 @@ function browserArgs(chrome, profile, port, screen, width, dark, probe) {
             `--user-data-dir=${forBrowser(chrome, profile)}`,
             `--window-size=${String(Math.max(width, WINDOW_MIN))},${String(height)}`, '--virtual-time-budget=6000',
             // Below the desktop width the screen is read as a touch screen's: a coarse pointer and no hover, so the
-            // control heights the tokens give a touch screen (44px) are the ones measured, not a mouse's.
-            ...(width < DESKTOP_WIDTH ? [TOUCH_SCREEN] : []),
+            // control heights the tokens give a touch screen (44px) are the ones measured, not a mouse's. With
+            // --pointer=fine it is read as a desktop browser in a narrow window: a mouse, at any width.
+            ...(width < DESKTOP_WIDTH && !FINE_POINTER ? [TOUCH_SCREEN] : []),
         ],
     };
 }
@@ -261,6 +265,7 @@ async function main() {
                     for (const s of answer.scrolls) problems.push(`${where}: scrolls sideways: ${s}`);
                     for (const s of answer.small) problems.push(`${where}: under 44px: ${s}`);
                     for (const h of answer.heads) problems.push(`${where}: a column's head moved when its list scrolled to its end: ${h}`);
+                    for (const t of answer.touchSized ?? []) problems.push(`${where}: touch-size under a fine pointer: ${t}`);
                     if (shots !== null && !(await shoot(chrome, profile, port, screen, width, dark, shots)) && !(await shoot(chrome, profile, port, screen, width, dark, shots))) unevaluable(`no screenshot for ${where}`);
                 }
             }

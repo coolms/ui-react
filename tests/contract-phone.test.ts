@@ -37,8 +37,11 @@ describe('phone', () => {
         expect(phone).toMatch(/\.cms-file-picker__actions \{ width: 100%; \}/);
     });
 
-    it('pane-toolbar: every action at least a touch target, in the same row', () => {
-        expect(touch).toMatch(/\.cms-pane-toolbar__action \{ min-height: var\(--cms-touch-target-min/);
-        expect(touch).toMatch(/\.cms-pane-toolbar__action--bare, \.cms-pane-toolbar__more \{ min-width: var\(--cms-touch-target-min/);
+    it('pane-toolbar: every action at least a touch target where the pointer is coarse, at any width, in the same row', () => {
+        const coarse = under('(pointer: coarse)');
+        expect(coarse).toMatch(/\.cms-pane-toolbar__action \{ min-height: var\(--cms-touch-target-min/);
+        expect(coarse).toMatch(/\.cms-pane-toolbar__action--bare, \.cms-pane-toolbar__more \{ min-width: var\(--cms-touch-target-min/);
+        // A narrow window with a mouse keeps the desktop size: no width query enlarges the row's actions.
+        expect(touch).not.toMatch(/\.cms-pane-toolbar__action/);
     });
 });
