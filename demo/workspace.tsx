@@ -11,6 +11,8 @@ import {
     Button,
     Column,
     PaneToolbar,
+    SectionHeader,
+    type SectionAction,
     CallBar,
     CallPanel,
     ChatBubble,
@@ -38,7 +40,7 @@ import {
 } from '../src';
 
 /** The demo's pages, one per mockup, by the address's hash; the theme by `?theme=dark`. */
-type Page = 'mail' | 'chat' | 'calls' | 'signin' | 'viewer' | 'state' | 'picker' | 'notifications' | 'shell';
+type Page = 'mail' | 'chat' | 'calls' | 'signin' | 'viewer' | 'state' | 'picker' | 'notifications' | 'shell' | 'headers';
 
 const RAIL: readonly RailItem[] = [
     { id: 'mail', label: 'Mail', icon: 'mail', href: '#mail', badge: { count: 12, label: '12 unread' } },
@@ -292,7 +294,43 @@ function SignInPage(): ReactNode {
 /** The page and the place within it, from the address: `#mail/2` is Mail with its third message open. */
 function routeOf(hash: string): { readonly page: Page; readonly sub: string } {
     const [h = '', sub = ''] = hash.replace('#', '').split('/');
-    return { page: h === 'chat' || h === 'calls' || h === 'signin' || h === 'viewer' || h === 'state' || h === 'picker' || h === 'notifications' || h === 'shell' ? h : 'mail', sub };
+    return { page: h === 'chat' || h === 'calls' || h === 'signin' || h === 'viewer' || h === 'state' || h === 'picker' || h === 'notifications' || h === 'shell' || h === 'headers' ? h : 'mail', sub };
+}
+
+/**
+ * Section headers giving way (contract `section-header`, width): the same declared head at a wide, a medium and a
+ * narrow column, and a chat head with a single other action, a button at the row's end.
+ */
+function HeadersPage(): ReactNode {
+    const none = () => undefined;
+    const secondary: SectionAction[] = [
+        // As the server declares Mail's head: no priority, so the last declared gives way first.
+        { id: 'add', label: 'Add mailbox', icon: 'folder-plus', onPress: none },
+        { id: 'settings', label: 'Mail settings', icon: 'gear', onPress: none },
+        { id: 'import', label: 'Import', icon: 'download', onPress: none },
+    ];
+    const head = (width: number) => (
+        <div key={width} data-header-width={width} style={{ width, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
+            <SectionHeader title="Mail" icon="mail" moreLabel="More actions" description="Your mailboxes"
+                primary={{ label: 'Compose', icon: 'pencil', onPress: none }} secondary={secondary} />
+        </div>
+    );
+    return (
+        <main style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 }}>
+            {[880, 520, 300, 180].map(head)}
+            {/* A long title: the actions give way before it, and it is cut only once they have. */}
+            {[640, 420, 260].map(width => (
+                <div key={`long-${width}`} data-header-width={width} style={{ width, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
+                    <SectionHeader title="Lead: Larkwell Meridian Ltd, renewal for 2027" icon="user-check" moreLabel="More actions"
+                        primary={{ label: 'Convert', icon: 'check', onPress: none }} secondary={secondary} />
+                </div>
+            ))}
+            <div style={{ width: 360, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
+                <SectionHeader title="Chat" icon="chat" moreLabel="More actions" primary={{ label: 'New chat', icon: 'plus', onPress: none }}
+                    secondary={[{ id: 'browse', label: 'Browse channels', icon: 'hash', onPress: none }]} />
+            </div>
+        </main>
+    );
 }
 
 /** The one state component: each kind at a page's size, or all of them in a card and beside text. */
@@ -488,8 +526,9 @@ function Demo(): ReactNode {
             {route.page === 'state' ? <StatePage sub={route.sub} /> : null}
             {route.page === 'notifications' ? <NotificationsPage /> : null}
             {route.page === 'shell' ? <ShellPage sub={route.sub} /> : null}
+            {route.page === 'headers' ? <HeadersPage /> : null}
             {route.page === 'picker' ? <PickerPage sub={route.sub} /> : null}
-            {route.page === 'viewer' || route.page === 'state' || route.page === 'picker' || route.page === 'notifications' || route.page === 'shell' ? null : route.page === 'mail' ? <MailPage sub={route.sub} /> : route.page === 'chat' ? <ChatPage sub={route.sub} /> : route.page === 'calls' ? <CallsPage /> : <SignInPage />}
+            {route.page === 'viewer' || route.page === 'state' || route.page === 'picker' || route.page === 'notifications' || route.page === 'shell' || route.page === 'headers' ? null : route.page === 'mail' ? <MailPage sub={route.sub} /> : route.page === 'chat' ? <ChatPage sub={route.sub} /> : route.page === 'calls' ? <CallsPage /> : <SignInPage />}
             <button type="button" className="cms-button ws-theme" aria-pressed={dark} onClick={() => setDark(d => !d)}>Dark</button>
         </>
     );
@@ -503,7 +542,8 @@ function Demo(): ReactNode {
  */
 function probeLayout(): void {
     const width = window.innerWidth;
-    const touch = width < 1200;
+    // Touch sizes are a coarse pointer's, at any width: a desktop browser in a narrow window keeps desktop-size buttons.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     const min = 44;
     const name = (el: Element) => {
         const id = el.id ? `#${el.id}` : '';
@@ -525,6 +565,25 @@ function probeLayout(): void {
         const style = getComputedStyle(el);
         // A row the contract makes scroll sideways declares it, data-scrolls-sideways; any other is a problem.
         if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute('data-scrolls-sideways')) scrolls.push(name(el));
+    }
+    // A row of actions that never wraps holds every part it draws: none passes the row's own edge, inside the viewport or not.
+    for (const rowEl of Array.from(document.querySelectorAll<HTMLElement>('.cms-section-header__row, .cms-pane-toolbar'))) {
+        if (!visible(rowEl)) continue;
+        const edge = rowEl.getBoundingClientRect();
+        for (const part of Array.from(rowEl.querySelectorAll<HTMLElement>('button, h1, [data-meta]'))) {
+            if (!visible(part) || part.closest('[aria-hidden="true"]') !== null) continue;
+            const r = part.getBoundingClientRect();
+            if (r.right > edge.right + 0.5 || r.left < edge.left - 0.5) overflow.push(`${name(part)} past its row [${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(edge.left)}..${Math.round(edge.right)}]`);
+        }
+    }
+    // Under a fine pointer a row of actions keeps desktop-size buttons: an icon-only action at touch size is a fault.
+    const touchSized: string[] = [];
+    if (!touch) {
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>('.cms-section-header__secondary--bare, .cms-section-header__primary--bare, .cms-section-header__more, .cms-pane-toolbar__action--bare, .cms-pane-toolbar__more'))) {
+            if (!visible(el) || el.closest('[aria-hidden="true"]') !== null) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width >= min - 0.5 || r.height >= min - 0.5) touchSized.push(`${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
     }
     const small: string[] = [];
     if (touch) {
@@ -560,7 +619,7 @@ function probeLayout(): void {
     const host = window.top !== null && window.top !== window ? window.top.document : document;
     const out = host.createElement('pre');
     out.id = 'layout-probe';
-    out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads });
+    out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads, touchSized });
     host.body.appendChild(out);
 }
 

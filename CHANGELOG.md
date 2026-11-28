@@ -2,6 +2,30 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.36 (2026-11-29)
+
+Header and toolbar actions give way in steps, and only the last reaches More; an avatar for a person with no name says the host's label; design tokens v0.36.0.
+
+- `SectionHeader` takes `secondary` (`SectionAction[]`): the section's other actions as quiet buttons in row 1 while they fit, by their icon and `overflow`. `more` (menu items) is still read for one release, as secondary actions. Row 1 is left to right: the secondary actions (a single menu-only one among them, last), the primary, the last action on the right, then More. (#140)
+- `SectionHeader` is measured on its own width, and again once the web fonts are in, and gives way in the contract's order:
+  1. the description hides;
+  2. the chips said elsewhere hide;
+  3. the secondary actions drop their labels, one by one (a single menu-only button's first);
+  4. the primary drops its label, keeping its colour;
+  5. the secondary actions move into More;
+  6. the primary moves into More;
+  7. only then is the title cut, down to 64px;
+  8. last, the chips that are the only place their fact appears are cut.
+
+  `description` and `meta` (`SectionMeta[]`) are new. Its actions are one toolbar named by the title. (#140)
+- `PaneToolbar` takes `primary` on an action: it keeps its label longest and goes behind More last. (#140)
+- Both: More never holds one action. The first move takes two, or one beside a menu-only action; where only one could go, it stays as its icon. More's menu lists the primary first, then the actions that gave way, then the menu-only ones. (#140)
+- Both: an action is a 44px touch target where the pointer is coarse, at any width. A desktop browser in a narrow window keeps desktop-size buttons, so a row gives way the same at 768px as at 1440px. (#140)
+- `Avatar` has `unnamedLabel`: the host's words for a person with no name to show ("No name"), the avatar's accessible name for a blank name, with any presence after it. Left out, "?" as before. (#139)
+- Design tokens v0.36.0 (contract 0.26.0). The contract's fixture `contract/fixtures/header-give-way.json` (served heads and the row each draws at each width) is pinned with the tokens and runs against `SectionHeader`. (#140)
+
+Not in the package: the layout check finds any part of a row of actions past its own row's edge, reads touch from the pointer, and with `--pointer=fine` reads every width with a mouse (#140).
+
 ## 0.1.0-alpha.35 (2026-11-27)
 
 A column's head stays at the top while its list scrolls.

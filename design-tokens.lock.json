@@ -1,15 +1,15 @@
 {
   "repository": "coolms/design-tokens",
-  "tag": "v0.32.0",
-  "commit": "b4cbe1b2806fc33e3dd130d0abee389f6af0d95f",
+  "tag": "v0.36.0",
+  "commit": "f6c0293f514a51a6adc1d98cc4c56273a99eafab",
   "files": {
     "dist/coolms-tokens.css": {
       "to": "src/tokens/coolms-tokens.css",
-      "sha256": "8913f190633292fd3e991bfacd3ed9e0927c98c2c46f533161cc4adebd948a21"
+      "sha256": "2c9304e54dd7692ddd7987f01b0c26bc866152a09b52ee34c78ebccaf0fc90e8"
     },
     "contract/components.json": {
       "to": "contract/components.json",
-      "sha256": "855bbffcbcf347406f87c0d19746c16a0f4b0011c4ebab8dda7a7651ec184641"
+      "sha256": "cec38a4c7f47a12a2796be7e7ffcf15a337c3cd9165b713765b28717a488d532"
     },
     "contract/server-states.json": {
       "to": "contract/server-states.json",
@@ -46,6 +46,10 @@
     "contract/icons.json": {
       "to": "contract/icons.json",
       "sha256": "bf8856c702f5c989b1878b96e534dbffb24a4d831adcf81236db324c2f5f5d19"
+    },
+    "contract/fixtures/header-give-way.json": {
+      "to": "contract/fixtures/header-give-way.json",
+      "sha256": "b43ddaf8cff636ce3d06a7cee8bfa5e3142f62021eba8af4573ddb24cd5d7b19"
     }
   }
 }
