@@ -152,11 +152,11 @@ describe('SectionHeader, giving way (contract section-header, width)', () => {
         expect(screen.getByRole('button', { name: 'Browse channels' })).toBeVisible();
     });
 
-    it('a single menu-only action is a button at the end of the row, and goes into More with the first that gives way', async () => {
+    it('a single menu-only action is a button among the secondary actions, before the primary, and goes into More with the first that gives way', async () => {
         const withMenuOnly = () => [...secondary(), act('delete', 'Delete mailbox', { overflow: 0, danger: true })];
         room = 1000;
         const one = header({ secondary: withMenuOnly() });
-        expect(inRow()).toEqual(['a', 'b', 'c', 'primary', 'delete']);
+        expect(inRow()).toEqual(['a', 'b', 'c', 'delete', 'primary']);
         one.unmount();
         // Everything bare: 200 + 4 x 36 + 44 = 388; at 360 one goes, A, beside the menu-only one: 388 - 36 - 36 + 36 = 352.
         room = 360;

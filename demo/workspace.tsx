@@ -304,8 +304,9 @@ function routeOf(hash: string): { readonly page: Page; readonly sub: string } {
 function HeadersPage(): ReactNode {
     const none = () => undefined;
     const secondary: SectionAction[] = [
-        { id: 'add', label: 'Add mailbox', icon: 'folder-plus', overflow: 1, onPress: none },
-        { id: 'settings', label: 'Mail settings', icon: 'gear', overflow: 2, onPress: none },
+        // As the server declares Mail's head: no priority, so the last declared gives way first.
+        { id: 'add', label: 'Add mailbox', icon: 'folder-plus', onPress: none },
+        { id: 'settings', label: 'Mail settings', icon: 'gear', onPress: none },
         { id: 'import', label: 'Import', icon: 'download', onPress: none },
     ];
     const head = (width: number) => (
@@ -320,13 +321,13 @@ function HeadersPage(): ReactNode {
             {/* A long title: the actions give way before it, and it is cut only once they have. */}
             {[640, 420, 260].map(width => (
                 <div key={`long-${width}`} data-header-width={width} style={{ width, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
-                    <SectionHeader title="Lead: Northwind Traders, renewal for 2027" icon="user-check" moreLabel="More actions"
+                    <SectionHeader title="Lead: Larkwell Meridian Ltd, renewal for 2027" icon="user-check" moreLabel="More actions"
                         primary={{ label: 'Convert', icon: 'check', onPress: none }} secondary={secondary} />
                 </div>
             ))}
             <div style={{ width: 360, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
                 <SectionHeader title="Chat" icon="chat" moreLabel="More actions" primary={{ label: 'New chat', icon: 'plus', onPress: none }}
-                    secondary={[{ id: 'browse', label: 'Browse channels', icon: 'hash', overflow: 0, onPress: none }]} />
+                    secondary={[{ id: 'browse', label: 'Browse channels', icon: 'hash', onPress: none }]} />
             </div>
         </main>
     );

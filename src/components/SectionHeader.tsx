@@ -122,7 +122,7 @@ const PRIMARY = 'primary';
  * with-context, with-description, meta-hidden, meta-cut, primary-icon, primary-in-more, full-width).
  *
  * Row 1, on one line at every width: the title, its description and chips, then the secondary actions as quiet
- * buttons, the primary, and More. It is measured on its own width and gives way in this order: the description hides;
+ * buttons (a single menu-only one among them, last), the primary, the last action on the right, and More after it. It is measured on its own width and gives way in this order: the description hides;
  * the chips the page says elsewhere hide; the secondary actions drop their labels one by one (lower overflow first, then
  * those with none from the end back); the primary drops its label, keeping its colour; the secondary actions move into
  * More in the same order; the primary moves into More last; only then is the title cut, down to 64px (the actions give
@@ -280,8 +280,8 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
     // One Tab stop: the actions shown, the primary (and its menu half), the lone one, More.
     const stops = [
         ...shownActions.map(a => a.id),
-        ...(primaryInRow ? [PRIMARY, ...(split !== null ? ['primary-menu'] : [])] : []),
         ...(loneShown !== null ? [loneShown.id] : []),
+        ...(primaryInRow ? [PRIMARY, ...(split !== null ? ['primary-menu'] : [])] : []),
         ...(moreShown ? ['more'] : []),
     ];
     const focusable = current !== null && stops.includes(current) ? current : stops[0] ?? null;
@@ -369,6 +369,8 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
                 ))}
                 <div className="cms-section-header__actions" role="toolbar" aria-label={title} onKeyDown={move}>
                     {shownActions.map(drawAction)}
+                    {/* A single menu-only action stands with the secondary actions, last, before the primary. */}
+                    {loneShown !== null ? drawAction(loneShown) : null}
                     {primaryInRow ? (
                         <span className={cx('cms-section-header__primary', split !== null && 'cms-section-header__primary--split')}>
                             <button
@@ -404,7 +406,6 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
                             {refusal !== undefined ? <span id={reasonId} className="cms-visually-hidden">{refusal}</span> : null}
                         </span>
                     ) : null}
-                    {loneShown !== null ? drawAction(loneShown) : null}
                     {moreShown ? (
                         <button
                             ref={moreButton}

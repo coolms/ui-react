@@ -1,7 +1,7 @@
 {
   "repository": "coolms/design-tokens",
-  "tag": "v0.35.0",
-  "commit": "6f81d7794bbd772caf33bab2077359de1c4707b9",
+  "tag": "v0.36.0",
+  "commit": "f6c0293f514a51a6adc1d98cc4c56273a99eafab",
   "files": {
     "dist/coolms-tokens.css": {
       "to": "src/tokens/coolms-tokens.css",
@@ -9,7 +9,7 @@
     },
     "contract/components.json": {
       "to": "contract/components.json",
-      "sha256": "7980f87ae662dbe371c028c8f51db557f9ca9b67d309d04255e77c8bc6def90d"
+      "sha256": "cec38a4c7f47a12a2796be7e7ffcf15a337c3cd9165b713765b28717a488d532"
     },
     "contract/server-states.json": {
       "to": "contract/server-states.json",
@@ -46,6 +46,10 @@
     "contract/icons.json": {
       "to": "contract/icons.json",
       "sha256": "bf8856c702f5c989b1878b96e534dbffb24a4d831adcf81236db324c2f5f5d19"
+    },
+    "contract/fixtures/header-give-way.json": {
+      "to": "contract/fixtures/header-give-way.json",
+      "sha256": "b43ddaf8cff636ce3d06a7cee8bfa5e3142f62021eba8af4573ddb24cd5d7b19"
     }
   }
 }
