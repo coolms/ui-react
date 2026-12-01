@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.37 (2026-12-01)
+
+A list flung to its end on a phone stays there.
+
+- `ScreenShell`: the bar steps out only while the list's position stays in reach without it. A list longer than its box by less than the bar's height (about one row) used to snap back to its top after a fast fling. The bar collapsed, the box grew by the bar's height, and nothing was left to scroll. Such a list now keeps its bar. At the end of a long list the bar stays rather than pulling the list back. (#145)
+
+Not in the package: the layout check flings each shell screen's list to its end (one row too long, or as long as it is) and finds any that does not stay there (#145). CI jobs time out at about twice their usual time, and a newer push cancels the run it supersedes (#144).
+
 ## 0.1.0-alpha.36 (2026-11-29)
 
 Header and toolbar actions give way in steps, and only the last reaches More; an avatar for a person with no name says the host's label; design tokens v0.36.0.

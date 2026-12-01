@@ -59,6 +59,16 @@ export interface ScreenShellProps {
 const BAR_SCROLL_STEP = 4;
 /** How far down the content must be before the bar may step out: never while the content's top is still in reach. */
 const BAR_HIDE_AFTER = 48;
+
+/**
+ * Whether the bar may step out while `el` is at `top`: the bar collapses, the content grows by its height, and the
+ * list's end comes nearer by as much. The bar steps out only when `top` is still in reach after that; a list longer
+ * than its box by less than the bar's height keeps its bar, and the position a scroll reached holds.
+ */
+function roomWithoutBar(root: HTMLElement, el: HTMLElement, top: number): boolean {
+    const bar = root.querySelector<HTMLElement>(':scope > .cms-screen__bar');
+    return top <= el.scrollHeight - el.clientHeight - (bar?.offsetHeight ?? 0);
+}
 /** How long after the reader's own input (a wheel, a touch, a key, a press on a scrollbar) a scroll counts as theirs. */
 const BAR_READER_WINDOW_MS = 800;
 /** The keys that scroll a page or a list. */
@@ -109,7 +119,7 @@ function useBarHiddenOnScroll(shell: RefObject<HTMLDivElement | null>, enabled: 
                 || (readerTarget instanceof Node && el.contains(readerTarget));
             if (!aimed) return;
             if (now < before - BAR_SCROLL_STEP) setHidden(false);
-            else if (now > before + BAR_SCROLL_STEP && now > BAR_HIDE_AFTER) setHidden(true);
+            else if (now > before + BAR_SCROLL_STEP && now > BAR_HIDE_AFTER && roomWithoutBar(root, el, now)) setHidden(true);
         };
         const inputs: [string, EventListener][] = [['wheel', reader], ['touchmove', reader], ['pointerdown', reader], ['keydown', key as EventListener]];
         for (const [type, listener] of inputs) root.addEventListener(type, listener, { capture: true, passive: true });
