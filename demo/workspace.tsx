@@ -616,11 +616,55 @@ function probeLayout(): void {
         spacer.remove();
         if (Math.abs(after - before) > 0.5) heads.push(`${name(head)} ${Math.round(before)} -> ${Math.round(after)}`);
     }
-    const host = window.top !== null && window.top !== window ? window.top.document : document;
-    const out = host.createElement('pre');
-    out.id = 'layout-probe';
-    out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads, touchSized });
-    host.body.appendChild(out);
+    void flingsHold().then((flings) => {
+        const host = window.top !== null && window.top !== window ? window.top.document : document;
+        const out = host.createElement('pre');
+        out.id = 'layout-probe';
+        out.textContent = JSON.stringify({ width, styled: stylesIn(), scrollWidth: document.documentElement.scrollWidth, overflow, scrolls, small, heads, touchSized, flings });
+        host.body.appendChild(out);
+    });
+}
+
+/**
+ * A screen's list flung to its end stays there: a list longer than its box by a little less than the bar's height (one
+ * row, past the depth where the bar may step out), a touch on it, its end reached, and, once the shell has answered the scroll, the list must still be at that end. The bar
+ * stepping out makes the box taller by its own height; were it to step out here, the end would come nearer than the
+ * position and the browser would pull the list back to its top.
+ */
+async function flingsHold(): Promise<string[]> {
+    const moved: string[] = [];
+    for (const screen of Array.from(document.querySelectorAll<HTMLElement>('.cms-screen'))) {
+        const bar = screen.querySelector<HTMLElement>(':scope > .cms-screen__bar');
+        const content = screen.querySelector<HTMLElement>(':scope > .cms-screen__content');
+        if (bar === null || content === null || bar.offsetHeight === 0) continue;
+        const spacer = document.createElement('div');
+        // Each child keeps its own height whatever the content's layout: a flex column would shrink the list to make
+        // room, and the content would not scroll.
+        const children = Array.from(content.children) as HTMLElement[];
+        const shrinks = children.map((child) => child.style.flexShrink);
+        for (const child of [...children, spacer]) child.style.flexShrink = '0';
+        // A list already longer than that stays as it is; a shorter one is made that long: the spacer first takes the
+        // whole box, then gives back what passes the wanted overflow.
+        const wanted = bar.offsetHeight - 4;
+        if (content.scrollHeight - content.clientHeight < wanted) {
+            content.appendChild(spacer);
+            spacer.style.height = `${String(content.clientHeight)}px`;
+            spacer.style.height = `${String(Math.max(0, content.clientHeight - (content.scrollHeight - content.clientHeight - wanted)))}px`;
+        }
+        const end = content.scrollHeight - content.clientHeight;
+        content.dispatchEvent(new Event('touchmove'));
+        content.scrollTop = end;
+        content.dispatchEvent(new Event('scroll'));
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const held = content.scrollTop;
+        if (Math.abs(held - end) > 0.5) moved.push(`.cms-screen__content of "${(bar.textContent ?? '').trim().slice(0, 30)}" ${String(Math.round(end))} -> ${String(Math.round(held))}`);
+        content.scrollTop = 0;
+        content.dispatchEvent(new Event('scroll'));
+        spacer.remove();
+        children.forEach((child, at) => { child.style.flexShrink = shrinks[at] ?? ''; });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return moved;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Demo /></StrictMode>);

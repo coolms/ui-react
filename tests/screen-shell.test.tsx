@@ -314,8 +314,14 @@ describe('ScreenShell', () => {
     });
 
     describe('bar-hidden', () => {
-        // The reader's scroll: a wheel, then the scroll it causes.
+        /** A box's measured sizes, which jsdom does not lay out: its content's height and its own. */
+        const room = (el: HTMLElement, scrollHeight: number, clientHeight: number) => {
+            Object.defineProperty(el, 'scrollHeight', { configurable: true, value: scrollHeight });
+            Object.defineProperty(el, 'clientHeight', { configurable: true, value: clientHeight });
+        };
+        // The reader's scroll: a wheel, then the scroll it causes. A box not measured here is a long list.
         const scrollTo = (el: HTMLElement, top: number) => {
+            if (el.scrollHeight === 0) room(el, 10000, 100);
             fireEvent.wheel(el);
             el.scrollTop = top;
             fireEvent.scroll(el);
@@ -350,6 +356,7 @@ describe('ScreenShell', () => {
         it('a scroll key typed into a field is not the reader scrolling the view', () => {
             const { container } = render(<ScreenShell title="Inbox"><textarea aria-label="Reply" className="reply" style={{ height: 40 }} /></ScreenShell>);
             const reply = container.querySelector<HTMLTextAreaElement>('.reply')!;
+            room(reply, 10000, 40);
             fireEvent.keyDown(reply, { key: 'ArrowDown' });
             reply.scrollTop = 300;
             fireEvent.scroll(reply);
@@ -372,6 +379,34 @@ describe('ScreenShell', () => {
             expect(shellOf(container)).not.toHaveAttribute('data-bar-hidden');
             // A wheel over the thread is the reader's.
             scrollTo(thread, 1000);
+            expect(shellOf(container)).toHaveAttribute('data-bar-hidden');
+        });
+
+        it('a fling on a list longer than its box by less than the bar: the bar stays, and the list stays at its end', () => {
+            const { container } = render(<ScreenShell title="Personal"><div className="pane" style={{ overflowY: 'auto' }} /></ScreenShell>);
+            Object.defineProperty(container.querySelector<HTMLElement>('.cms-screen__bar')!, 'offsetHeight', { configurable: true, value: 65 });
+            const pane = container.querySelector<HTMLElement>('.pane')!;
+            // One row past the box: 61px to scroll, less than the bar's 65px.
+            room(pane, 727, 666);
+            fireEvent.touchMove(pane);
+            pane.scrollTop = 61;
+            fireEvent.scroll(pane);
+            expect(shellOf(container)).not.toHaveAttribute('data-bar-hidden');
+            expect(pane.scrollTop).toBe(61);
+        });
+
+        it('on a long list the bar steps out while the position stays in reach without it, and not at the list\'s last bar height', () => {
+            const { container } = render(<ScreenShell title="Personal"><div className="pane" style={{ overflowY: 'auto' }} /></ScreenShell>);
+            Object.defineProperty(container.querySelector<HTMLElement>('.cms-screen__bar')!, 'offsetHeight', { configurable: true, value: 65 });
+            const pane = container.querySelector<HTMLElement>('.pane')!;
+            room(pane, 962, 666);
+            // A fling to the end: 296px is past what stays in reach once the bar's 65px go to the list (231px).
+            fireEvent.touchMove(pane);
+            pane.scrollTop = 296;
+            fireEvent.scroll(pane);
+            expect(shellOf(container)).not.toHaveAttribute('data-bar-hidden');
+            scrollTo(pane, 100);
+            scrollTo(pane, 200);
             expect(shellOf(container)).toHaveAttribute('data-bar-hidden');
         });
 

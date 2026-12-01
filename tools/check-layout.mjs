@@ -4,7 +4,8 @@
 // Chrome at each width of the layout: 1440 (desktop), 1024 and 768 (tablet), 390 (phone), in light and dark. The
 // page's own probe (`?probe=layout`) reports what passes the viewport's edge, what scrolls sideways, below the desktop
 // width every control smaller than the 44px touch target, and each Column whose head moves when its list (and any
-// box around it that scrolls) is taken to its end. Any of those is FOUND. The probe measures after the window's load,
+// box around it that scrolls) is taken to its end, and each screen whose list, longer than its box by a little less than
+// the bar's height and flung to its end by a touch, does not stay at that end. Any of those is FOUND. The probe measures after the window's load,
 // the fonts and a timer, and says whether every stylesheet was in; a reading taken before is taken again, once, and
 // then UNEVALUABLE, never read as sizes (2026-11-27: one reading under memory pressure measured the page unstyled). Below the desktop width the
 // browser is a touch screen's (a coarse pointer, no hover), as a phone or a tablet is.
@@ -266,6 +267,7 @@ async function main() {
                     for (const s of answer.small) problems.push(`${where}: under 44px: ${s}`);
                     for (const h of answer.heads) problems.push(`${where}: a column's head moved when its list scrolled to its end: ${h}`);
                     for (const t of answer.touchSized ?? []) problems.push(`${where}: touch-size under a fine pointer: ${t}`);
+                    for (const f of answer.flings ?? []) problems.push(`${where}: a list flung to its end did not stay there: ${f}`);
                     if (shots !== null && !(await shoot(chrome, profile, port, screen, width, dark, shots)) && !(await shoot(chrome, profile, port, screen, width, dark, shots))) unevaluable(`no screenshot for ${where}`);
                 }
             }
@@ -279,7 +281,7 @@ async function main() {
         for (const p of problems) console.log(`  ${p}`);
         process.exit(1);
     }
-    console.log(`CLEAR: ${String(read)} screen reading(s) (${String(screens.length)} screens, ${widths.join('/')}px, light and dark): nothing passes the edge or scrolls sideways (but a row that declares it does), every control at touch widths is at least 44px, and every column's head stays while its list scrolls`);
+    console.log(`CLEAR: ${String(read)} screen reading(s) (${String(screens.length)} screens, ${widths.join('/')}px, light and dark): nothing passes the edge or scrolls sideways (but a row that declares it does), every control at touch widths is at least 44px, every column's head stays while its list scrolls, and every screen's list flung to its end stays there`);
 }
 
 await main();
