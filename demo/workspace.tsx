@@ -627,9 +627,9 @@ function probeLayout(): void {
 
 /**
  * A screen's list flung to its end stays there: a list longer than its box by a little less than the bar's height (one
- * row, past the depth where the bar may step out), a touch on it, its end reached, and, once the shell has answered the scroll, the list must still be at that end. The bar
- * stepping out makes the box taller by its own height; were it to step out here, the end would come nearer than the
- * position and the browser would pull the list back to its top.
+ * row, past the depth where the bar may step out), a touch on it, its end reached, and, once the shell has answered
+ * the scroll, the list must still be at that end. The bar stepping out makes the box taller by its own height; were it
+ * to step out here, the end would come nearer than the position and the browser would pull the list back to its top.
  */
 async function flingsHold(): Promise<string[]> {
     const moved: string[] = [];
