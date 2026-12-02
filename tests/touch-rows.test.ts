@@ -43,6 +43,15 @@ describe('list rows on a touch screen', () => {
         expect(hover).toContain('.cms-filter-menu:not(.cms-filter-menu--active):hover {');
         expect(hover).not.toMatch(/\.cms-filter-menu:hover/);
         expect(hover).toContain('.cms-pane-toolbar__action:hover > .cms-pane-toolbar__tip { display: block; }');
+        // A section header's refused action: its reason on hover with a fine pointer, on keyboard focus and after a press
+        // everywhere.
+        expect(hover).toContain('.cms-section-header__secondary:hover > .cms-section-header__tip, .cms-section-header__primary > .cms-button:hover ~ .cms-section-header__tip { display: block; }');
+        const { top } = split();
+        expect(top).toContain('.cms-section-header__secondary:focus-visible > .cms-section-header__tip');
+        expect(top).toContain('.cms-section-header__primary > .cms-button[data-reason-shown] ~ .cms-section-header__tip { display: block; }');
+        // A refused secondary fades its contents, never itself: the reason drawn inside keeps its full contrast.
+        expect(top).not.toMatch(/\.cms-section-header__secondary\[aria-disabled="true"\] \{[^}]*opacity/);
+        expect(top).toContain('.cms-section-header__secondary[aria-disabled="true"] > :not(.cms-section-header__tip) { opacity: .55; }');
         expect(hover).toMatch(/\.cms-mail-row:hover \.cms-mail-row__check \{ opacity: 1; \}/);
     });
 

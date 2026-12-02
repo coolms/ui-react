@@ -96,4 +96,41 @@ describe('SectionHeader', () => {
         expect(entries[0]).toHaveAttribute('aria-disabled', 'true');
         expect(entries[0]).toHaveAccessibleDescription('This folder is read-only.');
     });
+
+    it('a refused action draws its reason: no native title, shown after a press until Escape or focus leaves', async () => {
+        const compose = vi.fn();
+        const archive = vi.fn();
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'archive', label: 'Archive', icon: 'archive', onPress: archive, offer: { offered: true, locked: false, refusal: 'This mailbox has no archive.' } }]}
+            primary={{ label: 'Compose', icon: 'plus', onPress: compose, offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }} />);
+        for (const [name, reason] of [['Archive', 'This mailbox has no archive.'], ['Compose', 'The mailbox needs a new sign-in.']] as const) {
+            const button = screen.getByRole('button', { name });
+            expect(button).not.toHaveAttribute('title');
+            expect(button).toHaveAccessibleDescription(reason);
+            const tip = document.getElementById(button.getAttribute('aria-describedby')!)!;
+            expect(tip).toHaveAttribute('role', 'tooltip');
+            expect(tip).toHaveClass('cms-section-header__tip');
+            expect(button).not.toHaveAttribute('data-reason-shown');
+            await userEvent.click(button);
+            expect(button).toHaveAttribute('data-reason-shown');
+            await userEvent.keyboard('{Escape}');
+            expect(button).not.toHaveAttribute('data-reason-shown');
+            await userEvent.click(button);
+            await userEvent.tab();
+            expect(button).not.toHaveAttribute('data-reason-shown');
+        }
+        expect(archive).not.toHaveBeenCalled();
+        expect(compose).not.toHaveBeenCalled();
+    });
+
+    it('an action that is not refused draws no reason and keeps its own behaviour', async () => {
+        const compose = vi.fn();
+        render(<SectionHeader title="Mail" moreLabel="More actions" primary={{ label: 'Compose', icon: 'plus', onPress: compose }} />);
+        const button = screen.getByRole('button', { name: 'Compose' });
+        expect(button).not.toHaveAttribute('aria-describedby');
+        await userEvent.click(button);
+        expect(compose).toHaveBeenCalledOnce();
+        expect(button).not.toHaveAttribute('data-reason-shown');
+        expect(document.querySelector('.cms-section-header__tip')).toBeNull();
+    });
 });

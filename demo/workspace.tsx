@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/fonts/inter.css';
 import '../src/tokens/coolms-tokens.css';
@@ -299,9 +299,15 @@ function routeOf(hash: string): { readonly page: Page; readonly sub: string } {
 
 /**
  * Section headers giving way (contract `section-header`, width): the same declared head at a wide, a medium and a
- * narrow column, and a chat head with a single other action, a button at the row's end.
+ * narrow column, a chat head with a single other action, a button at the row's end, and a head whose actions are
+ * refused, one of them pressed so its reason shows.
  */
 function HeadersPage(): ReactNode {
+    const refused = useRef<HTMLDivElement>(null);
+    // A press shows a refused action's reason: pressed once here, so the page shows the drawn reason as a person sees it.
+    useEffect(() => {
+        refused.current?.querySelector<HTMLButtonElement>('[data-action="import"]')?.click();
+    }, []);
     const none = () => undefined;
     const secondary: SectionAction[] = [
         // As the server declares Mail's head: no priority, so the last declared gives way first.
@@ -328,6 +334,11 @@ function HeadersPage(): ReactNode {
             <div style={{ width: 360, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
                 <SectionHeader title="Chat" icon="chat" moreLabel="More actions" primary={{ label: 'New chat', icon: 'plus', onPress: none }}
                     secondary={[{ id: 'browse', label: 'Browse channels', icon: 'hash', onPress: none }]} />
+            </div>
+            <div ref={refused} data-header-width={520} style={{ width: 520, maxWidth: '100%', paddingBottom: 72, border: '1px solid var(--cms-border)' }}>
+                <SectionHeader title="Mail" icon="mail" moreLabel="More actions"
+                    primary={{ label: 'Compose', icon: 'pencil', onPress: none, offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }}
+                    secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: none, offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]} />
             </div>
         </main>
     );

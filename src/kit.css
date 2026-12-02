@@ -227,7 +227,9 @@
 .cms-section-header__actions { display: flex; align-items: center; gap: var(--cms-space-1); flex: none; margin-inline-start: auto; }
 .cms-section-header__secondary { gap: var(--cms-space-1); }
 .cms-section-header__secondary--bare, .cms-section-header__primary--bare { padding-inline: var(--cms-space-2); }
-.cms-section-header__secondary[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+/* Its contents fade, not the button: the reason drawn inside it keeps its full contrast. */
+.cms-section-header__secondary[aria-disabled="true"] { cursor: not-allowed; }
+.cms-section-header__secondary[aria-disabled="true"] > :not(.cms-section-header__tip) { opacity: .55; }
 /* The parts measured out of sight, in a box of no size: each keeps its own width, and the page none of it. */
 .cms-section-header__measure { position: absolute; top: 0; left: 0; display: flex; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .cms-section-header__measure > span { flex: none; display: inline-flex; }
@@ -236,7 +238,12 @@
 @media (pointer: coarse) {
     .cms-section-header__secondary--bare, .cms-section-header__primary--bare, .cms-section-header__more { min-width: var(--cms-touch-target-min, 44px); min-height: var(--cms-touch-target-min, 44px); }
 }
-.cms-section-header__primary { display: inline-flex; align-items: center; }
+.cms-section-header__primary { position: relative; display: inline-flex; align-items: center; }
+/* A refused action's reason, drawn under it at the row's end: shown on hover, on keyboard focus and after a press. */
+.cms-section-header__secondary { position: relative; }
+.cms-section-header__tip { position: absolute; top: calc(100% + var(--cms-space-1)); right: 0; z-index: 20; display: none; width: max-content; max-width: 18rem; padding: var(--cms-space-1) var(--cms-space-2); border-radius: var(--cms-radius-sm); background: var(--cms-text); color: var(--cms-bg-surface); font-size: var(--cms-font-size-meta); font-weight: 400; line-height: 1.4; text-align: start; white-space: normal; pointer-events: none; }
+.cms-section-header__secondary:focus-visible > .cms-section-header__tip, .cms-section-header__secondary[data-reason-shown] > .cms-section-header__tip,
+.cms-section-header__primary > .cms-button:focus-visible ~ .cms-section-header__tip, .cms-section-header__primary > .cms-button[data-reason-shown] ~ .cms-section-header__tip { display: block; }
 .cms-section-header__primary .cms-button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .cms-section-header__primary--split > .cms-button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
 .cms-section-header__split { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: 1px; padding-inline: var(--cms-space-2); }
@@ -576,6 +583,7 @@
     .cms-pane-toolbar__action:hover:not([aria-disabled='true']) { background: var(--cms-btn-hover-bg); }
     .cms-pane-toolbar__more:hover { background: var(--cms-btn-hover-bg); }
     .cms-pane-toolbar__action:hover > .cms-pane-toolbar__tip { display: block; }
+    .cms-section-header__secondary:hover > .cms-section-header__tip, .cms-section-header__primary > .cms-button:hover ~ .cms-section-header__tip { display: block; }
     .cms-pane-toolbar:has(.cms-pane-toolbar__action:hover > .cms-pane-toolbar__tip) { overflow: visible; }
 }
 .cms-mail-row.is-selected { background: var(--cms-row-selected); }
