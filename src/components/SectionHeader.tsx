@@ -18,7 +18,6 @@ export type SectionPrimary =
           readonly menuLabel: string;
       };
 
-/** One of the section's other declared actions: a button in row 1 while it fits. */
 /**
  * Where a drawn reason starts in its row, in px from the row's left: centred on its action when the row has room, moved
  * only as far as keeps it inside the row.
@@ -27,6 +26,7 @@ export function reasonLeft(anchorCentre: number, rowWidth: number, tipWidth: num
     return Math.min(Math.max(anchorCentre - tipWidth / 2, 0), Math.max(0, rowWidth - tipWidth));
 }
 
+/** One of the section's other declared actions: a button in row 1 while it fits. */
 export interface SectionAction {
     readonly id: string;
     /** Its accessible name always, and its tooltip once it shows as its icon. */
