@@ -52,6 +52,8 @@ export const CALL_LABELS: CallLabels = {
 export interface IncomingCallProps {
     /** Who is calling. */
     readonly name: string;
+    /** `name` is the host's words for no one (the call's status while the caller is unknown): a neutral person icon. */
+    readonly namePlaceholder?: boolean;
     readonly media: 'audio' | 'video';
     readonly onAccept: () => void;
     readonly onDecline: () => void;
@@ -60,13 +62,13 @@ export interface IncomingCallProps {
 }
 
 /** A call ringing on this device: who, and Accept or Decline. An alert dialog, so a screen reader announces it. */
-export function IncomingCall({ name, media, onAccept, onDecline, labels }: IncomingCallProps): ReactNode {
+export function IncomingCall({ name, namePlaceholder = false, media, onAccept, onDecline, labels }: IncomingCallProps): ReactNode {
     const l = withDefaults(CALL_LABELS, labels);
     const what = media === 'video' ? l.incomingVideo : l.incomingAudio;
     return (
         <div className="cms-call-incoming" role="alertdialog" aria-label={l.incomingFrom(what, name)}>
             <span className="cms-call-incoming__ring" aria-hidden="true">
-                <Avatar name={name} size={112} />
+                <Avatar name={name} size={112} placeholder={namePlaceholder} />
             </span>
             <p className="cms-call-incoming__name">{name}</p>
             <p className="cms-call-incoming__what">{what}</p>

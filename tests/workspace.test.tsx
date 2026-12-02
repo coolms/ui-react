@@ -220,3 +220,33 @@ describe('SplitPanes with splitters', () => {
         expect(fitPanes([{ ...folders, width: 999 }, { ...list, width: 10 }], 2000, 360)).toEqual([380, 280]);
     });
 });
+
+describe('an avatar for no one', () => {
+    it('placeholder: a neutral person icon, never initials of the host\'s words, which stay its name', () => {
+        render(<Avatar name="No recipient yet" placeholder />);
+        const avatar = screen.getByRole('img', { name: 'No recipient yet' });
+        expect(avatar).toHaveClass('cms-avatar--deleted');
+        expect(avatar).not.toHaveTextContent('NY');
+        expect(avatar.querySelector('svg')).not.toBeNull();
+    });
+
+    it('a mail row whose sender line is a placeholder draws the neutral icon; a named one its initials', () => {
+        const { rerender } = render(<MailRow from="No recipient yet" fromPlaceholder subject="(no subject)" preview="" time="09:40" onOpen={() => undefined} />);
+        const avatar = screen.getByRole('img', { name: 'No recipient yet' });
+        expect(avatar).not.toHaveTextContent('NY');
+        expect(avatar.querySelector('svg')).not.toBeNull();
+        expect(screen.getByText('No recipient yet')).toBeInTheDocument();
+        rerender(<MailRow from="Anna Kowalska" subject="Lease" preview="" time="09:40" onOpen={() => undefined} />);
+        expect(screen.getByRole('img', { name: 'Anna Kowalska' })).toHaveTextContent('AK');
+    });
+
+    it('an incoming call from no one known draws the neutral icon', () => {
+        // The ring's avatar is decorative (the dialog is named by the caller), so it is found by its class.
+        const { container, rerender } = render(<IncomingCall name="Incoming call" namePlaceholder media="audio" onAccept={() => undefined} onDecline={() => undefined} />);
+        const avatar = () => container.querySelector('.cms-call-incoming__ring .cms-avatar')!;
+        expect(avatar()).not.toHaveTextContent('IC');
+        expect(avatar().querySelector('svg')).not.toBeNull();
+        rerender(<IncomingCall name="Anna Kowalska" media="audio" onAccept={() => undefined} onDecline={() => undefined} />);
+        expect(avatar()).toHaveTextContent('AK');
+    });
+});
