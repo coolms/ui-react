@@ -393,8 +393,12 @@ function NotificationsPage(): ReactNode {
  * A mailbox at phone width: rows that select by their checkbox, and Compose floating over the list's end. Its bar is the
  * fullest one: the folders, the search, the filter, More, the bell and the avatar; `choice` is the filter's first choice.
  */
-function ShellMail({ globals, choice }: { readonly globals: ReactNode; readonly choice: string }): ReactNode {
+function ShellMail({ globals, choice, refused }: { readonly globals: ReactNode; readonly choice: string; readonly refused?: string }): ReactNode {
     const [filter, setFilter] = useState(choice);
+    // A refused Compose is pressed once, so the page shows its reason drawn above it.
+    useEffect(() => {
+        if (refused !== undefined) document.querySelector<HTMLElement>('.cms-screen__primary')?.click();
+    }, [refused]);
     const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
     const rows = [...MAIL, ...MAIL];
     return (
@@ -403,7 +407,7 @@ function ShellMail({ globals, choice }: { readonly globals: ReactNode; readonly 
                 navigation={<button type="button" className="cms-icon-button cms-screen__icon" aria-label="Folders"><Icon name="inbox" /></button>}
                 filter={{ ...MAIL_FILTER, value: filter, onChange: setFilter }}
                 more={['Add mailbox', 'Mail settings', 'Import'].map(label => ({ id: label, label, offer: { offered: true, locked: false }, onSelect: () => undefined }))}
-                primary={{ label: 'Compose', icon: 'pencil', onPress: () => undefined }}>
+                primary={{ label: 'Compose', icon: 'pencil', onPress: () => undefined, ...(refused === undefined ? {} : { offer: { offered: true, locked: false, refusal: refused } }) }}>
                 {rows.map((m, i) => (
                     <MailRow key={String(i)} {...m} selecting={checked.size > 0} onOpen={() => undefined}
                         check={{ checked: checked.has(i), label: `Select ${m.subject}`, onCheck: () => {
@@ -430,6 +434,7 @@ function ShellPage({ sub }: { readonly sub: string | undefined }): ReactNode {
     if (sub === 'mail') return <ShellMail key={sub} globals={globals} choice="all" />;
     if (sub === 'filtered') return <ShellMail key={sub} globals={globals} choice="unread" />;
     if (sub === 'filter-in-more') return <ShellMail key={sub} globals={globals} choice="files" />;
+    if (sub === 'refused') return <ShellMail key={sub} globals={globals} choice="all" refused="Sign in to Work mail again to send from it." />;
     if (sub === 'drive') {
         return (
             <div style={{ height: '100vh' }}>
