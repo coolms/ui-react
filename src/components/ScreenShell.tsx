@@ -1,13 +1,22 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { PullContext, usePull, type PullState } from './pull.js';
 import { ContextMenu, type MenuItem } from './Collections.js';
 import { Icon, type IconName } from './Icon.js';
 import { FilterButton, activeChoice, choiceItems, filterName, useStaleChoice, type ListFilter } from './FilterMenu.js';
 import { cx } from './internal.js';
+import { useTipDismissal } from './tipDismissal.js';
+import type { Offer } from '../server/capability.js';
 
-/** The screen's floating primary action: one action, or a menu of declared entries. */
+/** The id the primary's one tip goes by in the dismissal hook. */
+const TIP = 'primary';
+
+/**
+ * The screen's floating primary action: one action, or a menu of declared entries. A single action carries the server's
+ * answer: not offered, it is not drawn; refused, it stays, greyed, and a press shows the server's sentence instead of
+ * running it.
+ */
 export type ScreenPrimary =
-    | { readonly label: string; readonly icon: IconName; readonly onPress: () => void }
+    | { readonly label: string; readonly icon: IconName; readonly onPress: () => void; readonly offer?: Offer }
     | { readonly label: string; readonly icon: IconName; readonly menu: readonly MenuItem[] };
 
 export interface ScreenShellProps {
@@ -180,7 +189,15 @@ export function filterGoesIntoMore({ bar, leading, gap, icon, iconGap, search, m
  */
 export function ScreenShell({ title, back, navigation, search, searching, more = [], moreLabel = 'More actions', globals, filter, primary: declared, onRefresh, pullText, barHidden, children }: ScreenShellProps): ReactNode {
     // A primary menu with no entry to show is not drawn at all: no empty menus.
-    const primary = declared !== undefined && 'menu' in declared && !declared.menu.some(m => m.offer.offered) ? undefined : declared;
+    const primary = declared === undefined
+        || ('menu' in declared ? !declared.menu.some(m => m.offer.offered) : declared.offer?.offered === false)
+        ? undefined
+        : declared;
+    // A refused single action: its reason describes it, and shows on hover, on keyboard focus and after a press.
+    const refusal = primary !== undefined && !('menu' in primary) ? primary.offer?.refusal ?? null : null;
+    const tipId = useId();
+    const [reasonShown, setReasonShown] = useState(false);
+    const tips = useTipDismissal();
     const shell = useRef<HTMLDivElement>(null);
     const content = useRef<HTMLDivElement>(null);
     const [refreshing, setRefreshing] = useState(false);
@@ -374,10 +391,31 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                     type="button"
                     className="cms-button cms-button--primary cms-screen__primary"
                     aria-label={primary.label}
-                    title={primary.label}
+                    {...(refusal === null ? { title: primary.label } : {
+                        'aria-disabled': true,
+                        'aria-describedby': tipId,
+                        ...(reasonShown ? { 'data-reason-shown': '' } : {}),
+                        ...(tips.dismissed(TIP) ? { 'data-tip-dismissed': '' } : {}),
+                    })}
                     {...('menu' in primary ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': menuAt !== null } : {})}
+                    onFocus={() => tips.focusIn(TIP)}
+                    onBlur={() => {
+                        setReasonShown(false);
+                        tips.focusOut(TIP);
+                    }}
+                    onMouseEnter={() => tips.pointerIn(TIP)}
+                    onMouseLeave={() => tips.pointerOut(TIP)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape' && refusal !== null) {
+                            setReasonShown(false);
+                            tips.dismiss(TIP);
+                        }
+                    }}
                     onClick={(event) => {
-                        if ('menu' in primary) {
+                        if (refusal !== null) {
+                            setReasonShown(true);
+                            tips.show(TIP);
+                        } else if ('menu' in primary) {
                             const r = event.currentTarget.getBoundingClientRect();
                             setMenuAt(menuAt === null ? { x: r.left, y: r.top } : null);
                         } else {
@@ -386,6 +424,7 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                     }}
                 >
                     <Icon name={primary.icon} size={24} />
+                    {refusal !== null ? <span className="cms-screen__tip" role="tooltip" id={tipId}>{refusal}</span> : null}
                 </button>
             ) : null}
             <ContextMenu
