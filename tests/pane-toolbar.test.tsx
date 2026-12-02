@@ -244,6 +244,23 @@ describe('PaneToolbar', () => {
         expect(chosen).toEqual([]);
     });
 
+    it('Escape hides a disabled action\'s reason whichever showed it, until the pointer and the focus have left (WCAG 1.4.13)', async () => {
+        view({ archive: { disabled: true, reason: 'This mailbox has no archive' } });
+        const archive = screen.getByRole('button', { name: 'Archive' });
+        await userEvent.hover(archive);
+        await userEvent.keyboard('{Escape}');
+        expect(archive).toHaveAttribute('data-tip-dismissed');
+        await userEvent.unhover(archive);
+        expect(archive).not.toHaveAttribute('data-tip-dismissed');
+        act(() => archive.focus());
+        await userEvent.keyboard('{Escape}');
+        expect(archive).toHaveAttribute('data-tip-dismissed');
+        await userEvent.click(archive);
+        expect(archive).not.toHaveAttribute('data-tip-dismissed');
+        expect(archive).toHaveAttribute('data-reason-shown');
+        expect(chosen).toEqual([]);
+    });
+
     it('an action that is not disabled has no description', () => {
         view({});
         expect(screen.getByRole('button', { name: 'Archive' })).not.toHaveAttribute('aria-describedby');

@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SectionHeader, type MenuItem } from '../src';
+import { reasonLeft } from '../src/components/SectionHeader';
 
 const offered = { offered: true, locked: false };
 const item = (id: string, label: string, extra: Partial<MenuItem> = {}): MenuItem => ({ id, label, offer: offered, onSelect: vi.fn(), ...extra });
@@ -121,6 +122,54 @@ describe('SectionHeader', () => {
         }
         expect(archive).not.toHaveBeenCalled();
         expect(compose).not.toHaveBeenCalled();
+    });
+
+    it('Escape hides a refused action\'s reason whichever showed it, until the pointer and the focus have left (WCAG 1.4.13)', async () => {
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]}
+            primary={{ label: 'Compose', icon: 'plus', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }} />);
+        const importButton = screen.getByRole('button', { name: 'Import' });
+        // Shown by the pointer alone, focus elsewhere: Escape anywhere hides it, and it comes back once the pointer has left.
+        await userEvent.hover(importButton);
+        await userEvent.keyboard('{Escape}');
+        expect(importButton).toHaveAttribute('data-tip-dismissed');
+        await userEvent.unhover(importButton);
+        expect(importButton).not.toHaveAttribute('data-tip-dismissed');
+        // Shown by keyboard focus: Tab to it, Escape hides it, and it stays hidden while the focus stays.
+        await userEvent.tab();
+        expect(importButton).toHaveFocus();
+        await userEvent.keyboard('{Escape}');
+        expect(importButton).toHaveAttribute('data-tip-dismissed');
+        // A press shows it again.
+        await userEvent.click(importButton);
+        expect(importButton).not.toHaveAttribute('data-tip-dismissed');
+        expect(importButton).toHaveAttribute('data-reason-shown');
+        // The primary the same way; the focus leaving clears the dismissal.
+        const compose = screen.getByRole('button', { name: 'Compose' });
+        act(() => compose.focus());
+        await userEvent.keyboard('{Escape}');
+        expect(compose).toHaveAttribute('data-tip-dismissed');
+        act(() => importButton.focus());
+        expect(compose).not.toHaveAttribute('data-tip-dismissed');
+    });
+
+    it('a drawn reason centres on its action when the row has room, and moves only as far as the row\'s edge', () => {
+        // Row 520 wide, tip 200 wide: centred under an action at 300; pushed in at either end.
+        expect(reasonLeft(300, 520, 200)).toBe(200);
+        expect(reasonLeft(480, 520, 200)).toBe(320);
+        expect(reasonLeft(40, 520, 200)).toBe(0);
+        // A tip as wide as the row starts at its start.
+        expect(reasonLeft(300, 200, 200)).toBe(0);
+    });
+
+    it('showing a reason places it from the row\'s left, never by the default end anchor', async () => {
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]} />);
+        const importButton = screen.getByRole('button', { name: 'Import' });
+        await userEvent.click(importButton);
+        const tip = document.getElementById(importButton.getAttribute('aria-describedby')!)!;
+        expect(tip.style.left).toMatch(/^\d+(\.\d+)?px$/);
+        expect(tip.style.right).toBe('auto');
     });
 
     it('an action that is not refused draws no reason and keeps its own behaviour', async () => {

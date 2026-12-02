@@ -335,10 +335,23 @@ function HeadersPage(): ReactNode {
                 <SectionHeader title="Chat" icon="chat" moreLabel="More actions" primary={{ label: 'New chat', icon: 'plus', onPress: none }}
                     secondary={[{ id: 'browse', label: 'Browse channels', icon: 'hash', onPress: none }]} />
             </div>
-            <div ref={refused} data-header-width={520} style={{ width: 520, maxWidth: '100%', paddingBottom: 72, border: '1px solid var(--cms-border)' }}>
-                <SectionHeader title="Mail" icon="mail" moreLabel="More actions"
-                    primary={{ label: 'Compose', icon: 'pencil', onPress: none, offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }}
-                    secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: none, offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]} />
+            {/* In a real pane and column, with no room set aside: the reason must stay inside the column at every width. */}
+            <div ref={refused} style={{ height: 260, maxWidth: '100%', border: '1px solid var(--cms-border)' }}>
+                <SplitPanes active={0} panes={[
+                    {
+                        label: 'Mail',
+                        content: (
+                            <Column head={
+                                <SectionHeader title="Mail" icon="mail" moreLabel="More actions"
+                                    primary={{ label: 'Compose', icon: 'pencil', onPress: none, offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }}
+                                    secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: none, offer: { offered: true, locked: false, refusal: 'An import is already running in this mailbox; a second one can start once it has finished.' } }]} />
+                            }>
+                                <p style={{ margin: 0, padding: 16 }}>Messages</p>
+                            </Column>
+                        ),
+                    },
+                    { label: 'Message', content: <p style={{ margin: 0, padding: 16 }}>No message open</p> },
+                ]} />
             </div>
         </main>
     );
