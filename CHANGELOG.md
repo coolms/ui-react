@@ -2,6 +2,15 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.39 (2026-12-02)
+
+A refused phone action says why on a press, and an avatar for no one shows no letters.
+
+- `ScreenShell`: the phone screen's primary action can be refused (`offer`, as `SectionHeader`'s primary). It stays drawn, greyed as a whole by a surface wash, and never runs. Its reason is its description, shown above it on a press, keyboard focus and hover with a fine pointer; Escape hides it. A primary the server does not offer is not drawn. (#154)
+- `Avatar`: `placeholder` marks a name that is the host's words for no one ("No recipient yet", "No sender", a call's status). It draws the neutral person icon, never initials of those words, which stay its accessible name. `MailRow` passes it as `fromPlaceholder`, `IncomingCall` as `namePlaceholder`. (#155)
+
+Not in the package: the button-radius test lets a button's own `::before` or `::after` inherit its radius (#154). The demo's shell has a refused-primary screen (#154).
+
 ## 0.1.0-alpha.38 (2026-12-02)
 
 An action that cannot run says why on hover, on keyboard focus and on a press, and Escape hides that.

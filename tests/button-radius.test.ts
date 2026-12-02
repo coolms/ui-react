@@ -55,7 +55,9 @@ describe('one radius for every button', () => {
                     const joined = corner && d.value === '0' && /cms-section-header__(primary--split > \.cms-button:first-child|split)$/.test(selector);
                     // The screen shell's floating primary: the contract draws it as a circle.
                     const floating = selector === '.cms-screen__primary' && d.prop === 'border-radius' && d.value === '50%';
-                    if (d.value !== CONTROL && !joined && !floating) found.push(`${selector} { ${d.prop}: ${d.value} }`);
+                    // A button's own ::before or ::after that inherits takes that button's radius, never another one.
+                    const follows = d.value === 'inherit' && /::(?:before|after)$/.test(compound);
+                    if (d.value !== CONTROL && !joined && !floating && !follows) found.push(`${selector} { ${d.prop}: ${d.value} }`);
                 }
             }
         }

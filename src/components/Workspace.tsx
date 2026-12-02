@@ -286,6 +286,11 @@ export function SplitPanes({ panes, active, back, sizes, lastMin = 360, onResize
 
 export interface MailRowProps {
     readonly from: string;
+    /**
+     * `from` is the host's words for no one ("No recipient yet" on a draft, "No sender"): the avatar is a neutral person
+     * icon, never initials of those words.
+     */
+    readonly fromPlaceholder?: boolean;
     readonly subject: string;
     readonly preview: string;
     /** When it arrived, as the reader reads it ("09:42", "Yesterday"). */
@@ -329,9 +334,9 @@ export const MAIL_ROW_LABELS: MailRowLabels = { attachment: 'Has an attachment',
  * selected), while checked, on keyboard focus within the row, and under a fine pointer's hover; the avatar otherwise,
  * so a touch screen with nothing selected shows every avatar. The avatar's top is on the sender line's top.
  */
-export function MailRow({ from, subject, preview, time, unread, hasAttachment, selected, onOpen, check, selecting, labels }: MailRowProps): ReactNode {
+export function MailRow({ from, fromPlaceholder = false, subject, preview, time, unread, hasAttachment, selected, onOpen, check, selecting, labels }: MailRowProps): ReactNode {
     const l = withDefaults(MAIL_ROW_LABELS, labels);
-    const avatar = <Avatar name={from} size={40} />;
+    const avatar = <Avatar name={from} size={40} placeholder={fromPlaceholder} />;
     return (
         <div className={cx('cms-mail-row', unread && 'is-unread', selected && 'is-selected', selecting && 'is-selecting', check?.checked && 'is-checked')}>
             {check !== undefined ? (
