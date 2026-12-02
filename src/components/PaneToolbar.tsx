@@ -3,6 +3,7 @@ import { Icon, iconForName } from './Icon.js';
 import { ContextMenu, type MenuItem } from './Collections.js';
 import { STATE_DELAY_MS } from './State.js';
 import { Glyph, cx } from './internal.js';
+import { useTipDismissal } from './tipDismissal.js';
 
 /** One entry of a menu button's menu: a child of the action's node, as the host resolved it. */
 export interface PaneToolbarEntry {
@@ -401,6 +402,9 @@ export function PaneToolbar({ label, actions: given, onAction, status, moreLabel
     );
 }
 
+/** The one tip a toolbar action has, by the id its dismissal keeps. */
+const TIP = 'tip';
+
 function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, menuOpen, onChoose, onFocus }: {
     readonly action: PaneToolbarAction;
     readonly labels: boolean;
@@ -431,6 +435,8 @@ function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, m
     const tip = reason ?? (showLabel ? null : action.label);
     const tipId = useId();
     const [pressed, setPressed] = useState(false);
+    // Escape hides the tip, whichever of hover, focus or a press showed it, until the pointer and the focus have left.
+    const tips = useTipDismissal();
     const isMenu = action.entries !== undefined;
     return (
         <button
@@ -447,11 +453,23 @@ function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, m
             {...(isMenu ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': menuOpen } : {})}
             {...(reason === null ? {} : { 'aria-describedby': tipId })}
             {...(pressed && reason !== null ? { 'data-reason-shown': '' } : {})}
+            {...(tips.dismissed(TIP) ? { 'data-tip-dismissed': '' } : {})}
             tabIndex={tabbable ? 0 : -1}
-            onFocus={onFocus}
-            onBlur={() => setPressed(false)}
+            onFocus={() => {
+                onFocus();
+                tips.focusIn(TIP);
+            }}
+            onBlur={() => {
+                setPressed(false);
+                tips.focusOut(TIP);
+            }}
+            onMouseEnter={() => tips.pointerIn(TIP)}
+            onMouseLeave={() => tips.pointerOut(TIP)}
             onKeyDown={(event) => {
-                if (event.key === 'Escape') setPressed(false);
+                if (event.key === 'Escape') {
+                    setPressed(false);
+                    tips.dismiss(TIP);
+                }
                 // A menu button opens with Down on its first entry, with Up on its last.
                 if (isMenu && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
                     event.preventDefault();
@@ -460,8 +478,10 @@ function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, m
                 }
             }}
             onClick={(event) => {
-                if (reason !== null) setPressed(true);
-                else if (!action.disabled && !action.busy) onChoose(event.currentTarget, null);
+                if (reason !== null) {
+                    setPressed(true);
+                    tips.show(TIP);
+                } else if (!action.disabled && !action.busy) onChoose(event.currentTarget, null);
             }}
         >
             {spinning ? <Glyph name="spinner" /> : <ActionIcon name={action.icon} />}

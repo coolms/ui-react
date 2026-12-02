@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SectionHeader, type MenuItem } from '../src';
+import { reasonLeft } from '../src/components/SectionHeader';
 
 const offered = { offered: true, locked: false };
 const item = (id: string, label: string, extra: Partial<MenuItem> = {}): MenuItem => ({ id, label, offer: offered, onSelect: vi.fn(), ...extra });
@@ -95,5 +96,90 @@ describe('SectionHeader', () => {
         expect(entries).toHaveLength(1);
         expect(entries[0]).toHaveAttribute('aria-disabled', 'true');
         expect(entries[0]).toHaveAccessibleDescription('This folder is read-only.');
+    });
+
+    it('a refused action draws its reason: no native title, shown after a press until Escape or focus leaves', async () => {
+        const compose = vi.fn();
+        const archive = vi.fn();
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'archive', label: 'Archive', icon: 'archive', onPress: archive, offer: { offered: true, locked: false, refusal: 'This mailbox has no archive.' } }]}
+            primary={{ label: 'Compose', icon: 'plus', onPress: compose, offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }} />);
+        for (const [name, reason] of [['Archive', 'This mailbox has no archive.'], ['Compose', 'The mailbox needs a new sign-in.']] as const) {
+            const button = screen.getByRole('button', { name });
+            expect(button).not.toHaveAttribute('title');
+            expect(button).toHaveAccessibleDescription(reason);
+            const tip = document.getElementById(button.getAttribute('aria-describedby')!)!;
+            expect(tip).toHaveAttribute('role', 'tooltip');
+            expect(tip).toHaveClass('cms-section-header__tip');
+            expect(button).not.toHaveAttribute('data-reason-shown');
+            await userEvent.click(button);
+            expect(button).toHaveAttribute('data-reason-shown');
+            await userEvent.keyboard('{Escape}');
+            expect(button).not.toHaveAttribute('data-reason-shown');
+            await userEvent.click(button);
+            await userEvent.tab();
+            expect(button).not.toHaveAttribute('data-reason-shown');
+        }
+        expect(archive).not.toHaveBeenCalled();
+        expect(compose).not.toHaveBeenCalled();
+    });
+
+    it('Escape hides a refused action\'s reason whichever showed it, until the pointer and the focus have left (WCAG 1.4.13)', async () => {
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]}
+            primary={{ label: 'Compose', icon: 'plus', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'The mailbox needs a new sign-in.' } }} />);
+        const importButton = screen.getByRole('button', { name: 'Import' });
+        // Shown by the pointer alone, focus elsewhere: Escape anywhere hides it, and it comes back once the pointer has left.
+        await userEvent.hover(importButton);
+        await userEvent.keyboard('{Escape}');
+        expect(importButton).toHaveAttribute('data-tip-dismissed');
+        await userEvent.unhover(importButton);
+        expect(importButton).not.toHaveAttribute('data-tip-dismissed');
+        // Shown by keyboard focus: Tab to it, Escape hides it, and it stays hidden while the focus stays.
+        await userEvent.tab();
+        expect(importButton).toHaveFocus();
+        await userEvent.keyboard('{Escape}');
+        expect(importButton).toHaveAttribute('data-tip-dismissed');
+        // A press shows it again.
+        await userEvent.click(importButton);
+        expect(importButton).not.toHaveAttribute('data-tip-dismissed');
+        expect(importButton).toHaveAttribute('data-reason-shown');
+        // The primary the same way; the focus leaving clears the dismissal.
+        const compose = screen.getByRole('button', { name: 'Compose' });
+        act(() => compose.focus());
+        await userEvent.keyboard('{Escape}');
+        expect(compose).toHaveAttribute('data-tip-dismissed');
+        act(() => importButton.focus());
+        expect(compose).not.toHaveAttribute('data-tip-dismissed');
+    });
+
+    it('a drawn reason centres on its action when the row has room, and moves only as far as the row\'s edge', () => {
+        // Row 520 wide, tip 200 wide: centred under an action at 300; pushed in at either end.
+        expect(reasonLeft(300, 520, 200)).toBe(200);
+        expect(reasonLeft(480, 520, 200)).toBe(320);
+        expect(reasonLeft(40, 520, 200)).toBe(0);
+        // A tip as wide as the row starts at its start.
+        expect(reasonLeft(300, 200, 200)).toBe(0);
+    });
+
+    it('showing a reason places it from the row\'s left, never by the default end anchor', async () => {
+        render(<SectionHeader title="Mail" moreLabel="More actions"
+            secondary={[{ id: 'import', label: 'Import', icon: 'download', onPress: vi.fn(), offer: { offered: true, locked: false, refusal: 'An import is already running.' } }]} />);
+        const importButton = screen.getByRole('button', { name: 'Import' });
+        await userEvent.click(importButton);
+        const tip = document.getElementById(importButton.getAttribute('aria-describedby')!)!;
+        expect(tip.style.left).toMatch(/^\d+(\.\d+)?px$/);
+        expect(tip.style.right).toBe('auto');
+    });
+
+    it('an action that is not refused draws no reason and keeps its own behaviour', async () => {
+        const compose = vi.fn();
+        render(<SectionHeader title="Mail" moreLabel="More actions" primary={{ label: 'Compose', icon: 'plus', onPress: compose }} />);
+        const button = screen.getByRole('button', { name: 'Compose' });
+        expect(button).not.toHaveAttribute('aria-describedby');
+        await userEvent.click(button);
+        expect(compose).toHaveBeenCalledOnce();
+        expect(button).not.toHaveAttribute('data-reason-shown');
+        expect(document.querySelector('.cms-section-header__tip')).toBeNull();
     });
 });

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { ContextMenu, type MenuItem } from './Collections.js';
 import { Icon, iconForName, type IconName } from './Icon.js';
 import { cx } from './internal.js';
+import { useTipDismissal } from './tipDismissal.js';
 import type { Offer } from '../server/capability.js';
 
 /** The section's primary action: one action, or a split button whose menu lists the action's declared entries. */
@@ -18,6 +19,14 @@ export type SectionPrimary =
       };
 
 /** One of the section's other declared actions: a button in row 1 while it fits. */
+/**
+ * Where a drawn reason starts in its row, in px from the row's left: centred on its action when the row has room, moved
+ * only as far as keeps it inside the row.
+ */
+export function reasonLeft(anchorCentre: number, rowWidth: number, tipWidth: number): number {
+    return Math.min(Math.max(anchorCentre - tipWidth / 2, 0), Math.max(0, rowWidth - tipWidth));
+}
+
 export interface SectionAction {
     readonly id: string;
     /** Its accessible name always, and its tooltip once it shows as its icon. */
@@ -138,6 +147,9 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
     const [menu, setMenu] = useState<{ which: 'primary' | 'more'; x: number; y: number } | null>(null);
     const [layout, setLayout] = useState<Layout>(FULL);
     const [current, setCurrent] = useState<string | null>(null);
+    // The action whose reason a press showed; it stays until focus leaves or Escape.
+    const [reasonShown, setReasonShown] = useState<string | null>(null);
+    const tips = useTipDismissal();
     const row = useRef<HTMLDivElement>(null);
     const measure = useRef<HTMLDivElement>(null);
     const moreButton = useRef<HTMLButtonElement>(null);
@@ -328,6 +340,58 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
         setMenu(menu?.which === which ? null : { which, x: r.left, y: r.bottom + 4 });
     };
     const stop = (id: string) => ({ id: stopId(id), tabIndex: focusable === id ? 0 : -1, onFocus: () => setCurrent(id) });
+    // A refused action's reason shows on hover, on keyboard focus and on a press, until focus leaves (the same as a pane
+    // toolbar's): drawn by the kit, never a native title, which neither the keyboard nor a touch ever shows. Escape
+    // hides it, whichever of the three showed it, until the pointer and the focus have both left the action.
+    const reasonOn = (id: string, refused: boolean, tipId: string) => (refused ? {
+        ...(reasonShown === id ? { 'data-reason-shown': '' } : {}),
+        ...(tips.dismissed(id) ? { 'data-tip-dismissed': '' } : {}),
+        onFocus: (event: FocusEvent<HTMLButtonElement>) => {
+            setCurrent(id);
+            tips.focusIn(id);
+            placeReason(event.currentTarget, tipId);
+        },
+        onBlur: () => {
+            setReasonShown(shown => (shown === id ? null : shown));
+            tips.focusOut(id);
+        },
+        onMouseEnter: (event: MouseEvent<HTMLButtonElement>) => {
+            tips.pointerIn(id);
+            placeReason(event.currentTarget, tipId);
+        },
+        onMouseLeave: () => tips.pointerOut(id),
+        onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+            if (event.key !== 'Escape') return;
+            setReasonShown(shown => (shown === id ? null : shown));
+            tips.dismiss(id);
+        },
+    } : {});
+    const pressRefused = (id: string, button: HTMLElement, tipId: string) => {
+        setReasonShown(id);
+        tips.show(id);
+        placeReason(button, tipId);
+    };
+    // Centred under its action, measured as it is about to show (a hidden tip has no width).
+    const placeReason = (button: HTMLElement, tipId: string) => {
+        const tip = document.getElementById(tipId);
+        const box = row.current;
+        if (tip === null || box === null) return;
+        const before = tip.style.display;
+        tip.style.display = 'block';
+        const width = tip.offsetWidth;
+        tip.style.display = before;
+        const r = box.getBoundingClientRect();
+        const b = button.getBoundingClientRect();
+        tip.style.left = `${String(reasonLeft(b.left + b.width / 2 - r.left, r.width, width))}px`;
+        tip.style.right = 'auto';
+    };
+    /** The drawn reason: the action's name first when only its icon shows, which the description leaves out. */
+    const tip = (id: string, reason: string, name: string | null) => (
+        <span id={id} className="cms-section-header__tip" role="tooltip">
+            {name !== null ? <span aria-hidden="true">{name}: </span> : null}
+            {reason}
+        </span>
+    );
 
     const drawAction = (a: RowAction) => {
         const bareNow = layout.bare.has(a.id) && a.icon !== null;
@@ -339,18 +403,21 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
                 type="button"
                 className={cx('cms-button', 'cms-button--quiet', 'cms-section-header__secondary', bareNow && 'cms-section-header__secondary--bare', a.danger && 'is-danger')}
                 data-action={a.id}
-                aria-label={bareNow ? a.name : undefined}
+                // Named outright when its icon stands alone, or when its drawn reason inside would join the name.
+                aria-label={bareNow || reason !== undefined ? a.name : undefined}
                 aria-disabled={reason !== undefined ? 'true' : undefined}
                 aria-describedby={reason !== undefined ? reasonFor : undefined}
-                title={reason !== undefined ? (bareNow ? `${a.name}: ${reason}` : reason) : bareNow ? a.name : undefined}
+                title={reason === undefined && bareNow ? a.name : undefined}
                 {...stop(a.id)}
-                onClick={() => {
+                {...reasonOn(a.id, reason !== undefined, reasonFor)}
+                onClick={(event) => {
                     if (reason === undefined) a.run();
+                    else pressRefused(a.id, event.currentTarget, reasonFor);
                 }}
             >
                 {a.icon !== null ? <Icon name={a.icon} size={18} /> : null}
                 {bareNow ? null : <span className="cms-section-header__label">{a.label}</span>}
-                {reason !== undefined ? <span id={reasonFor} className="cms-visually-hidden">{reason}</span> : null}
+                {reason !== undefined ? tip(reasonFor, reason, bareNow ? a.name : null) : null}
             </button>
         );
     };
@@ -395,10 +462,12 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
                                 aria-label={layout.primaryBare ? primary.label : undefined}
                                 aria-disabled={off ? 'true' : undefined}
                                 aria-describedby={refusal !== undefined ? reasonId : undefined}
-                                title={layout.primaryBare ? (refusal !== undefined ? `${primary.label}: ${refusal}` : primary.label) : refusal}
+                                title={layout.primaryBare && refusal === undefined ? primary.label : undefined}
                                 {...stop(PRIMARY)}
-                                onClick={() => {
+                                {...reasonOn(PRIMARY, refusal !== undefined, reasonId)}
+                                onClick={(event) => {
                                     if (!off) primary.onPress();
+                                    else if (refusal !== undefined) pressRefused(PRIMARY, event.currentTarget, reasonId);
                                 }}
                             >
                                 <Icon name={primary.icon} />
@@ -418,7 +487,7 @@ export function SectionHeader({ title, icon, description, meta = [], primary, se
                                     <Icon name="chevron-down" />
                                 </button>
                             ) : null}
-                            {refusal !== undefined ? <span id={reasonId} className="cms-visually-hidden">{refusal}</span> : null}
+                            {refusal !== undefined ? tip(reasonId, refusal, layout.primaryBare ? primary.label : null) : null}
                         </span>
                     ) : null}
                     {moreShown ? (
