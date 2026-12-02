@@ -2,6 +2,15 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.38 (2026-12-02)
+
+An action that cannot run says why on hover, on keyboard focus and on a press, and Escape hides that.
+
+- `SectionHeader`: a refused action (the primary or a secondary) draws its reason instead of a native title, which only a mouse hover shows. The reason shows on hover with a fine pointer, on keyboard focus and after a press. It is the action's description, centred under the action and moved only as far as keeps it inside the header row, never wider than the row. A refused secondary is named by its label alone, and its reason keeps full contrast. (#149)
+- `SectionHeader` and `PaneToolbar`: Escape hides a drawn reason whichever of hover, focus or a press showed it, until the pointer and the focus have left the action; a press shows it again (WCAG 1.4.13). (#149)
+
+Not in the package: ws 8.23.1 in the lockfile clears GHSA-37g9-w4hg-h9qr; it is a development dependency only (#150). The demo's headers screen has a head in a real pane whose actions are refused (#149).
+
 ## 0.1.0-alpha.37 (2026-12-01)
 
 A list flung to its end on a phone stays there.

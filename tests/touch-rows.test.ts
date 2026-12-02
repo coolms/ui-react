@@ -42,7 +42,27 @@ describe('list rows on a touch screen', () => {
         // An active filter keeps its own fill under the pointer: the hover rule comes after it, so it names the others only.
         expect(hover).toContain('.cms-filter-menu:not(.cms-filter-menu--active):hover {');
         expect(hover).not.toMatch(/\.cms-filter-menu:hover/);
-        expect(hover).toContain('.cms-pane-toolbar__action:hover > .cms-pane-toolbar__tip { display: block; }');
+        expect(hover).toContain('.cms-pane-toolbar__action:not([data-tip-dismissed]):hover > .cms-pane-toolbar__tip { display: block; }');
+        // A section header's refused action: its reason on hover with a fine pointer, on keyboard focus and after a press
+        // everywhere.
+        expect(hover).toContain('.cms-section-header__secondary:not([data-tip-dismissed]):hover > .cms-section-header__tip, .cms-section-header__primary > .cms-button:not([data-tip-dismissed]):hover ~ .cms-section-header__tip { display: block; }');
+        const { top } = split();
+        expect(top).toContain('.cms-section-header__secondary:not([data-tip-dismissed]):focus-visible > .cms-section-header__tip');
+        expect(top).toContain('.cms-section-header__primary > .cms-button:not([data-tip-dismissed])[data-reason-shown] ~ .cms-section-header__tip { display: block; }');
+        // The header's reason is placed under the row at its end, by the writing direction, never wider than the row: it
+        // stays inside the column however narrow, and the actions themselves are not its box.
+        const headerTip = /\.cms-section-header__tip \{([^}]*)\}/.exec(top)?.[1] ?? '';
+        expect(headerTip).toContain('inset-inline-end: 0');
+        expect(headerTip).toContain('max-width: min(18rem, 100%)');
+        expect(headerTip).not.toMatch(/(^|[ ;])right:/);
+        expect(top).not.toMatch(/\.cms-section-header__(secondary|primary) \{[^}]*position: relative/);
+        // Every rule that shows a drawn tip leaves a dismissed one hidden (WCAG 1.4.13).
+        for (const rule of css.match(/[^{}]*__tip[^{}]*\{ display: block; \}/g) ?? []) {
+            for (const selector of rule.replace(/\{[\s\S]*$/, '').split(',')) expect(selector).toContain(':not([data-tip-dismissed])');
+        }
+        // A refused secondary fades its contents, never itself: the reason drawn inside keeps its full contrast.
+        expect(top).not.toMatch(/\.cms-section-header__secondary\[aria-disabled="true"\] \{[^}]*opacity/);
+        expect(top).toContain('.cms-section-header__secondary[aria-disabled="true"] > :not(.cms-section-header__tip) { opacity: .55; }');
         expect(hover).toMatch(/\.cms-mail-row:hover \.cms-mail-row__check \{ opacity: 1; \}/);
     });
 
