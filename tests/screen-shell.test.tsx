@@ -260,6 +260,53 @@ describe('ScreenShell', () => {
         expect(container.firstElementChild).not.toHaveClass('cms-screen--with-primary');
     });
 
+    it('a primary the server does not offer is not drawn', () => {
+        const { container } = render(<ScreenShell title="Mail" primary={{ label: 'Compose', icon: 'pencil', onPress: vi.fn(), offer: { offered: false, locked: false } }}><p /></ScreenShell>);
+        expect(screen.queryByRole('button', { name: 'Compose' })).toBeNull();
+        expect(container.firstElementChild).not.toHaveClass('cms-screen--with-primary');
+    });
+
+    it('a refused primary stays, greyed, says why on a press and never runs', async () => {
+        const onPress = vi.fn();
+        const said = 'Sign in to Work mail again to send from it.';
+        render(<ScreenShell title="Mail" primary={{ label: 'Compose', icon: 'pencil', onPress, offer: { offered: true, locked: false, refusal: said } }}><p /></ScreenShell>);
+        const compose = screen.getByRole('button', { name: 'Compose' });
+        expect(compose).toHaveAttribute('aria-disabled', 'true');
+        // The sentence describes it; no native title stands in for it.
+        expect(compose).toHaveAccessibleDescription(said);
+        expect(compose).not.toHaveAttribute('title');
+        expect(compose).not.toHaveAttribute('data-reason-shown');
+        await userEvent.click(compose);
+        expect(onPress).not.toHaveBeenCalled();
+        expect(compose).toHaveAttribute('data-reason-shown');
+        // Escape hides it, until the pointer and the focus have left.
+        await userEvent.keyboard('{Escape}');
+        expect(compose).not.toHaveAttribute('data-reason-shown');
+        expect(compose).toHaveAttribute('data-tip-dismissed');
+    });
+
+    it('an offered primary keeps its title and runs', async () => {
+        const onPress = vi.fn();
+        render(<ScreenShell title="Mail" primary={{ label: 'Compose', icon: 'pencil', onPress, offer: { offered: true, locked: false } }}><p /></ScreenShell>);
+        const compose = screen.getByRole('button', { name: 'Compose' });
+        expect(compose).not.toHaveAttribute('aria-disabled');
+        expect(compose).toHaveAttribute('title', 'Compose');
+        await userEvent.click(compose);
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('the refused primary\'s reason shows only while asked for, fades nothing of itself, and stays inside the screen', () => {
+        const css = kitCss.replace(/\s+/g, ' ');
+        // Greyed as a whole by a wash under the reason, never by an opacity that would fade the reason with it.
+        expect(css).toMatch(/\.cms-screen__primary\[aria-disabled="true"\]::before \{[^}]*background: var\(--cms-surface\); opacity: \.45;/);
+        expect(css).not.toMatch(/\.cms-screen__primary\[aria-disabled="true"\] \{[^}]*opacity/);
+        expect(css).toMatch(/\.cms-screen__tip \{[^}]*z-index: 20;/);
+        expect(css).toContain('.cms-screen__primary:not([data-tip-dismissed])[data-reason-shown] > .cms-screen__tip');
+        expect(css).toContain('.cms-screen__primary:not([data-tip-dismissed]):focus-visible > .cms-screen__tip');
+        expect(css).toContain('.cms-screen__primary:not([data-tip-dismissed]):hover > .cms-screen__tip');
+        expect(css).toMatch(/\.cms-screen__tip \{[^}]*max-width: min\(18rem, calc\(100vw - 2 \* var\(--cms-space-4\)\)\)/);
+    });
+
     it('an empty primary menu is not drawn either', () => {
         render(<ScreenShell title="Drive" primary={{ label: 'New', icon: 'plus', menu: [] }}><p /></ScreenShell>);
         expect(screen.queryByRole('button', { name: 'New' })).toBeNull();

@@ -35,7 +35,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'demo', 'dist')
 const WINDOWS_CHROME = '/mnt/c/Program Files/Google/Chrome/Application/chrome.exe';
 
 /** The demo's screens, each at a place its address names. */
-export const SCREENS = ['mail/folders', 'mail', 'mail/0', 'chat', 'chat/0', 'calls', 'signin', 'notifications', 'shell', 'shell/drive', 'shell/mail', 'shell/filtered', 'shell/filter-in-more', 'headers'];
+export const SCREENS = ['mail/folders', 'mail', 'mail/0', 'chat', 'chat/0', 'calls', 'signin', 'notifications', 'shell', 'shell/drive', 'shell/mail', 'shell/filtered', 'shell/filter-in-more', 'shell/refused', 'headers'];
 /** --pointer=fine: every width read with a mouse, as a desktop browser in a narrow window (touch sizes are a coarse pointer's). */
 const FINE_POINTER = process.argv.includes('--pointer=fine');
 /** The widths of the layout: desktop, two tablet widths, phone. */
