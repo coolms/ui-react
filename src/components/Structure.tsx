@@ -121,6 +121,11 @@ export interface AvatarProps {
     /** Their account is gone: a neutral person icon, never initials of the name stored for them. */
     readonly deleted?: boolean;
     /**
+     * `name` is the host's words for no one ("No recipient yet", "No sender", a call's status), not a name: a neutral
+     * person icon, never initials of those words. They stay the accessible name.
+     */
+    readonly placeholder?: boolean;
+    /**
      * The host's words for a person with no name to show (no name given, or one the viewer may not read), the same label
      * its lists use ("No name"): the accessible name when `name` is blank. "?" when left out. The avatar still shows "?".
      */
@@ -156,7 +161,8 @@ export function tintOf(name: string): number {
 }
 
 /** A person or an account, by picture or initials (contract component `avatar`: picture, initials, presence). */
-export function Avatar({ name, pictureUrl, presence, connection, deleted = false, size = 32, tintSeed, unnamedLabel }: AvatarProps): ReactNode {
+export function Avatar({ name, pictureUrl, presence, connection, deleted = false, placeholder = false, size = 32, tintSeed, unnamedLabel }: AvatarProps): ReactNode {
+    const neutral = deleted || placeholder;
     // No letter to show (no name, or one of signs only) is "?": never a letter of an id passed for a name.
     const initials = initialsOf(name) || '?';
     const named = name.trim() === '' ? (unnamedLabel?.trim() || '?') : name;
@@ -165,13 +171,13 @@ export function Avatar({ name, pictureUrl, presence, connection, deleted = false
     const said = connection !== undefined ? `${named}, ${connection.label}` : presence ? `${named}, ${presence}` : named;
     return (
         <span
-            className={cx('cms-avatar', deleted ? 'cms-avatar--deleted' : `cms-avatar--tint-${tintOf(tintSeed ?? name)}`)}
+            className={cx('cms-avatar', neutral ? 'cms-avatar--deleted' : `cms-avatar--tint-${tintOf(tintSeed ?? name)}`)}
             style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
             role="img"
             aria-label={said}
             {...(connection === undefined ? {} : { title: connection.label })}
         >
-            {deleted ? <Icon name="user" size={Math.round(size * 0.6)} />
+            {neutral ? <Icon name="user" size={Math.round(size * 0.6)} />
                 : pictureUrl ? <img src={pictureUrl} alt="" className="cms-avatar__picture" />
                 : <span aria-hidden="true">{initials}</span>}
             {dot === null ? null : <span className={cx('cms-avatar__presence', dot)} aria-hidden="true" />}
