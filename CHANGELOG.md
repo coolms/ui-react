@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- `PaneToolbar`: the row's primary (a folder's Upload) is drawn in the accent, as a section header's primary is, and keeps it with its label hidden. Every pane whose row declares a primary follows.
+
 ## 0.1.0-alpha.42 (2026-12-03)
 
 One empty state in two sizes, from design-tokens v0.37.0's state tokens.
