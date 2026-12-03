@@ -591,6 +591,7 @@
     .cms-screen__back:hover { background: var(--cms-hover-bg); color: var(--cms-text); }
     .cms-filter-menu:not(.cms-filter-menu--active):hover { background: var(--cms-hover-bg); color: var(--cms-text); }
     .cms-pane-toolbar__action:hover:not([aria-disabled='true']) { background: var(--cms-btn-hover-bg); }
+    .cms-pane-toolbar__action--primary:hover:not([aria-disabled='true']) { background: var(--cms-accent-hover); border-color: var(--cms-accent-hover); }
     .cms-pane-toolbar__more:hover { background: var(--cms-btn-hover-bg); }
     .cms-pane-toolbar__action:not([data-tip-dismissed]):hover > .cms-pane-toolbar__tip { display: block; }
     .cms-screen__primary:not([data-tip-dismissed]):hover > .cms-screen__tip, .cms-section-header__secondary:not([data-tip-dismissed]):hover > .cms-section-header__tip, .cms-section-header__primary > .cms-button:not([data-tip-dismissed]):hover ~ .cms-section-header__tip { display: block; }
@@ -860,6 +861,9 @@
 .cms-pane-toolbar__action[hidden] { display: none; }
 .cms-pane-toolbar__action[aria-disabled='true'] { color: var(--cms-text-muted); cursor: not-allowed; }
 .cms-pane-toolbar__action.is-danger { color: var(--cms-danger-text); }
+/* The row's primary (a folder's Upload): the accent, as a section header's primary; it keeps it with its label hidden. */
+.cms-pane-toolbar__action--primary { background: var(--cms-accent); border-color: var(--cms-accent); color: var(--cms-accent-contrast); }
+.cms-pane-toolbar__action--primary[aria-disabled='true'] { opacity: .55; color: var(--cms-accent-contrast); }
 .cms-pane-toolbar__action--menu.cms-pane-toolbar__action--bare { width: auto; padding: 0 var(--cms-space-2); gap: 0; }
 .cms-pane-toolbar__chevron { display: inline-flex; flex: none; margin-inline-start: calc(-1 * var(--cms-space-1)); }
 .cms-pane-toolbar__action--bare .cms-pane-toolbar__chevron { margin-inline-start: 0; }
