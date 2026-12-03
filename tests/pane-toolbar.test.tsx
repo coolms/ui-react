@@ -376,6 +376,30 @@ describe('PaneToolbar', () => {
             withPrimary();
             expect(await menuItems()).toEqual(['Delete', 'Star', 'Move', 'Mark unread', 'Archive', 'Forward', 'Reply']);
         });
+
+        it('is drawn in the accent, with its label and without it; no other action is, and only the first marked is', () => {
+            // Reply comes before Delete in the row: where both say so, Reply is the primary.
+            const first = view({ delete: { primary: true }, reply: { primary: true } });
+            const primaries = () => Array.from(document.querySelectorAll<HTMLElement>('button.cms-pane-toolbar__action--primary'), (b) => b.dataset['action']);
+            expect(primaries()).toEqual(['reply']);
+            first.unmount();
+            // At 120 every label is hidden; Delete keeps the accent at its icon width.
+            room = 340;
+            const second = withPrimary();
+            expect(primaries()).toEqual(['delete']);
+            second.unmount();
+            room = 120;
+            withPrimary();
+            expect(document.querySelector('button[data-action="delete"]')).toHaveClass('cms-pane-toolbar__action--primary', 'cms-pane-toolbar__action--bare');
+            expect(document.querySelector('button[data-action="delete"]')).not.toHaveAttribute('hidden');
+        });
+
+        it("takes the accent from the kit styles, as a section header's primary does", () => {
+            const rule = (selector: string) => kitCss.split('\n').find((line) => line.trim().startsWith(`${selector} {`)) ?? '';
+            expect(rule('.cms-pane-toolbar__action--primary')).toContain('background: var(--cms-accent);');
+            expect(rule('.cms-pane-toolbar__action--primary')).toContain('color: var(--cms-accent-contrast);');
+            expect(rule(".cms-pane-toolbar__action--primary:hover:not([aria-disabled='true'])")).toContain('background: var(--cms-accent-hover);');
+        });
     });
 
     it('each action is found by its data-action alone: the measuring copies carry another name', () => {
