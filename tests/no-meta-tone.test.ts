@@ -1,17 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const SRC = join(__dirname, '..', 'src');
-
-/** Every source the kit draws with: its styles and its components; the vendored token file is design-tokens' own. */
-function sources(dir: string): string[] {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-        const full = join(dir, entry.name);
-        if (entry.isDirectory()) return entry.name === 'tokens' ? [] : sources(full);
-        return /\.(css|tsx?)$/.test(entry.name) ? [full] : [];
-    });
-}
+/** Every source the kit draws with, as text: its styles and its components; the vendored token file is design-tokens' own. */
+const SOURCES = Object.entries(
+    import.meta.glob<string>(['../src/**/*.{css,ts,tsx}', '!../src/tokens/**'], { query: '?raw', import: 'default', eager: true }),
+);
 
 /** A use of the meta tokens (--cms-meta, -subtle, -text), not of a token that only has meta in its name. */
 const META = /--cms-meta(-subtle|-text)?(?![\w-])/;
@@ -23,9 +15,8 @@ describe('the meta tone', () => {
     });
 
     it('is used nowhere: each colour has one meaning, and the purple meta tone has none', () => {
-        const found = sources(SRC).flatMap((file) =>
-            readFileSync(file, 'utf8').split('\n').flatMap((line, at) => (META.test(line) ? [`${relative(SRC, file)}:${String(at + 1)}`] : [])),
-        );
+        expect(SOURCES.length).toBeGreaterThan(10);
+        const found = SOURCES.flatMap(([file, text]) => text.split('\n').flatMap((line, at) => (META.test(line) ? [`${file}:${String(at + 1)}`] : [])));
         expect(found).toEqual([]);
     });
 });
