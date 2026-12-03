@@ -30,6 +30,8 @@ export interface ListProps {
     readonly loadingText?: ReactNode;
     readonly emptyTitle?: ReactNode;
     readonly emptyHint?: ReactNode;
+    /** The empty list's icon, a name from the icon list, drawn above its title. */
+    readonly emptyIcon?: string;
     readonly selected?: string | null;
     /** A press opens the row. */
     readonly onOpen?: (id: string) => void;
@@ -43,12 +45,12 @@ export interface ListProps {
  * a leading icon or avatar, a title (semibold while unread), a secondary line, the meta with a count under it; rows sit
  * on one surface, never cards. Inside a screen that takes a pull, the list draws it at its top (pulled).
  */
-export function List({ label, rows, error, onRetry, loadingText = 'Loading', emptyTitle = 'Nothing here yet', emptyHint, selected, onOpen, onRowMenu }: ListProps): ReactNode {
+export function List({ label, rows, error, onRetry, loadingText = 'Loading', emptyTitle = 'Nothing here yet', emptyHint, emptyIcon, selected, onOpen, onRowMenu }: ListProps): ReactNode {
     const refs = useRef<Array<HTMLLIElement | null>>([]);
     const pull = usePullState();
     if (error != null) return <ErrorBanner message={error} onRetry={onRetry} />;
     if (rows === null) return <Loading what={loadingText} layout="block" />;
-    if (rows.length === 0) return <EmptyState title={emptyTitle} hint={emptyHint} />;
+    if (rows.length === 0) return <EmptyState title={emptyTitle} hint={emptyHint} {...(emptyIcon === undefined ? {} : { icon: emptyIcon })} />;
 
     const onKey = (e: KeyboardEvent<HTMLLIElement>, i: number, id: string) => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
