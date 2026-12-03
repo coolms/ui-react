@@ -1,5 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { cx, Glyph } from './internal.js';
+import { Icon } from './Icon.js';
 
 interface FieldFrame {
     readonly label: ReactNode;
@@ -74,6 +75,14 @@ export interface TextFieldProps extends FieldFrame, Constraints {
      */
     readonly pinned?: ReactNode;
     readonly name?: string;
+    /** What the browser may fill the field with (`new-password`, `email`, `off`), as the server declares it. */
+    readonly autoComplete?: string;
+    /**
+     * A password field's show and hide button, by its two names: an eye at the field's end that shows what is typed and
+     * hides it again. Its name says what a press does next (show, then hide), so it is a plain button, not a pressed
+     * toggle. Without the names a password field has none.
+     */
+    readonly reveal?: { readonly show: string; readonly hide: string };
 }
 
 const WHEN = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -125,17 +134,19 @@ const DATED: ReadonlySet<TextFieldType> = new Set(['date', 'time', 'datetime-loc
  * input's own (`min`, `max`, `step`, `minlength`, `maxlength`, `required`). A date or time that is read-only or pinned
  * is written out in the person's locale, and keeps its ISO value in `data-value`.
  */
-export function TextField({ label, help, error, disabled, readOnly, pinned, value, onChange, placeholder, type = 'text', name, locale, min, max, step, minLength, maxLength, required }: TextFieldProps): ReactNode {
+export function TextField({ label, help, error, disabled, readOnly, pinned, value, onChange, placeholder, type = 'text', name, locale, min, max, step, minLength, maxLength, required, autoComplete, reveal }: TextFieldProps): ReactNode {
     const id = useId();
+    const [revealed, setRevealed] = useState(false);
     const fixed = readOnly === true || pinned != null;
     const shownAsText = fixed && DATED.has(type);
     const decimal = type === 'number' && (step === 'any' || (typeof step === 'number' && !Number.isInteger(step)));
-    return (
-        <Frame id={id} label={label} help={help} error={error} pinned={pinned}>
+    const revealable = type === 'password' && reveal !== undefined && !fixed;
+    const input = (
             <input
                 id={id}
                 name={name}
-                type={shownAsText ? 'text' : type}
+                type={shownAsText || (revealable && revealed) ? 'text' : type}
+                autoComplete={autoComplete}
                 className="cms-input"
                 value={shownAsText ? writtenOut(type, value, locale) : value}
                 {...(shownAsText ? { 'data-value': value } : {})}
@@ -155,6 +166,25 @@ export function TextField({ label, help, error, disabled, readOnly, pinned, valu
                 aria-describedby={describedBy(id, { help, error, pinned })}
                 onChange={e => onChange?.(e.target.value)}
             />
+    );
+    return (
+        <Frame id={id} label={label} help={help} error={error} pinned={pinned}>
+            {revealable ? (
+                <span className="cms-input-reveal">
+                    {input}
+                    <button
+                        type="button"
+                        className="cms-input-reveal__button"
+                        aria-controls={id}
+                        aria-label={revealed ? reveal.hide : reveal.show}
+                        title={revealed ? reveal.hide : reveal.show}
+                        disabled={disabled}
+                        onClick={() => setRevealed((was) => !was)}
+                    >
+                        <Icon name={revealed ? 'eye-off' : 'eye'} size={18} />
+                    </button>
+                </span>
+            ) : input}
         </Frame>
     );
 }
