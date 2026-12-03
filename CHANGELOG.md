@@ -2,11 +2,13 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.43 (2026-12-03)
 
-- `PaneToolbar`: the row's primary (a folder's Upload) is drawn in the accent, as a section header's primary is, and keeps it with its label hidden. Every pane whose row declares a primary follows.
-- The icons' drawings and the server's names for them are one data file, `src/components/icons.json`, exported as `@coolms/ui-react/icons.json`: the source every host draws the icons from, the mobile app included. `Icon`, `NamedIcon` and `BOOTSTRAP_ICONS` read it, and every icon draws as before.
-- The server names `inbox` and `bell` draw the kit's inbox and bell: an empty mail list's and an empty notifications list's icons.
+The pane toolbar's primary in the accent, and the icons as one data file every host draws them from.
+
+- `PaneToolbar`: the row's primary (a folder's Upload) is drawn in the accent, as a section header's primary is, and keeps it with its label hidden. Every pane whose row declares a primary follows. (#172)
+- The icons' drawings and the server's names for them are one data file, `src/components/icons.json`, exported as `@coolms/ui-react/icons.json`: the source every host draws the icons from, the mobile app included. `Icon`, `NamedIcon` and `BOOTSTRAP_ICONS` read it, and every icon draws as before. (#173)
+- The server names `inbox` and `bell` draw the kit's inbox and bell: an empty mail list's and an empty notifications list's icons. (#173)
 
 ## 0.1.0-alpha.42 (2026-12-03)
 
