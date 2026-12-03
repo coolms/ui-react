@@ -707,6 +707,8 @@
     "hash": "hash",
     "funnel": "funnel",
     "eye": "eye",
-    "eye-slash": "eye-off"
+    "eye-slash": "eye-off",
+    "inbox": "inbox",
+    "bell": "bell"
   }
 }

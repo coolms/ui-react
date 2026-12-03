@@ -16,6 +16,8 @@ describe('icons.json, the one source of the icons', () => {
     it('holds exactly the icons of the IconName type, and the server names point only at them', () => {
         expect([...ICON_NAMES].sort()).toEqual(Object.keys(TYPED).sort());
         for (const target of Object.values(BOOTSTRAP_ICONS)) expect(ICON_NAMES).toContain(target);
+        // An empty pane's icons, by the names the hosts give them.
+        expect([BOOTSTRAP_ICONS['inbox'], BOOTSTRAP_ICONS['bell']]).toEqual(['inbox', 'bell']);
     });
 
     it('draws each icon in SVG parts any host can draw: path, rect and circle, with attributes as SVG names them', () => {
