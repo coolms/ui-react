@@ -58,13 +58,18 @@ export interface EmptyStateProps {
     readonly action?: ReactNode;
 }
 
-/** Nothing to show, and why; optionally what to do (contract component `empty-state`: default, with-action). */
+/**
+ * Nothing to show, and why; optionally what to do (contract component `empty-state`: default, with-action). Drawn as the
+ * state component's empty state at page size: centred both ways in the free area it fills, as `State` draws it.
+ */
 export function EmptyState({ title, hint, action }: EmptyStateProps): ReactNode {
     return (
-        <div className="cms-empty">
-            <p className="cms-empty__title">{title}</p>
-            {hint != null ? <p className="cms-empty__hint">{hint}</p> : null}
-            {action != null ? <div className="cms-empty__action">{action}</div> : null}
+        <div className="cms-state cms-state--empty cms-state--page" role="status" aria-live="polite" data-kind="empty">
+            <span className="cms-state__text">
+                <span className="cms-state__title">{title}</span>
+                {hint != null ? <span className="cms-state__description">{hint}</span> : null}
+            </span>
+            {action != null ? <div className="cms-state__action">{action}</div> : null}
         </div>
     );
 }

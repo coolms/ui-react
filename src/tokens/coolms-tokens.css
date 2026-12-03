@@ -182,6 +182,21 @@
     --cms-spinner-stroke: 2px;
     --cms-spinner-duration: 800ms;
     --cms-state-delay: 300ms;
+    --cms-state-icon-size-page: 32px;
+    --cms-state-icon-size-block: 24px;
+    --cms-state-icon-color: var(--cms-text-muted);
+    --cms-state-gap: var(--cms-space-3);
+    --cms-state-text-gap: var(--cms-space-1);
+    --cms-state-measure: 48ch;
+    --cms-state-page-padding-block: var(--cms-space-8);
+    --cms-state-page-padding-inline: var(--cms-space-4);
+    --cms-state-title-size: var(--cms-font-size-body);
+    --cms-state-title-weight: var(--cms-font-weight-semibold);
+    --cms-state-title-color: var(--cms-text);
+    --cms-state-description-size: var(--cms-font-size-body);
+    --cms-state-description-color: var(--cms-text-muted);
+    --cms-state-block-size: var(--cms-font-size-body);
+    --cms-state-block-color: var(--cms-text-muted);
 }
 
 :root[data-theme='dark'] {
