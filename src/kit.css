@@ -296,7 +296,7 @@
 .cms-list__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .cms-list__primary, .cms-list__secondary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cms-list__secondary { color: var(--cms-text-muted); font-size: 0.875em; }
-.cms-list__meta { flex: none; color: var(--cms-meta-text); font-size: 0.8125em; }
+.cms-list__meta { flex: none; color: var(--cms-text-muted); font-size: 0.8125em; }
 /* One anatomy for every row (contract list, row): the title semibold while unread; the meta with a count under it. */
 .cms-list__primary.is-unread { font-weight: var(--cms-font-weight-semibold); }
 .cms-list__end { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: var(--cms-space-1); }

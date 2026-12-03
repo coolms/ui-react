@@ -109,3 +109,10 @@ describe('a list with no rows', () => {
         expect(container.querySelector('.cms-state__icon')).toBeNull();
     });
 });
+
+describe("a list row's time", () => {
+    it('is in the muted text colour, as the row\'s secondary line is, never a colour of its own', () => {
+        const rule = (selector: string) => css.split('\n').find((line) => line.trim().startsWith(`${selector} {`)) ?? '';
+        expect(rule('.cms-list__meta')).toContain('color: var(--cms-text-muted);');
+    });
+});
