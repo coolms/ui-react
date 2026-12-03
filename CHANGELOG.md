@@ -2,6 +2,17 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.41 (2026-12-03)
+
+One empty state in two sizes, from design-tokens v0.37.0's state tokens.
+
+- `State`: two sizes set by placement. `page` (a pane or a page) fills the free area it stands in and is centred both ways there, with no least height; its icon (32px), title, one line (at most `state-measure`), at most one action and their gaps read the `state-*` tokens. `block` (a section inside a card) is one muted line aligned with the card's text: no icon or glyph, no description, its action a quiet link beside it, an error's line in the danger colour. A state that names no placement is a page's. (#164)
+- `EmptyState`, and every `List` with no rows, draw the same page state; the old `.cms-empty` rules are gone. `List` gains `emptyIcon` and `EmptyState` gains `icon`, drawn above the title as `State` draws it. (#164, #165)
+- `FilePicker`: its listing's loading, error, denied and empty states are its pane's (page). (#164)
+- Design tokens v0.37.0 (components contract 0.28.0) in the kit's token file and contract copy. (#164)
+
+Not in the package: every GitHub Action in CI is pinned by its full commit SHA, the release in a comment (#163).
+
 ## 0.1.0-alpha.40 (2026-12-03)
 
 A password field can show what is typed, and a host can tell the browser what may fill a field.
