@@ -881,10 +881,11 @@
 
 /* A password field's show and hide button: an eye at the field's end, the field's text kept clear of it. */
 .cms-input-reveal { position: relative; display: flex; align-items: center; }
-/* The button is as wide as the field is high (the control height, larger on a touch screen), and fills its height. */
-.cms-input-reveal .cms-input { flex: 1; min-width: 0; padding-right: calc(var(--cms-control-height-md) + 2px); }
+/* The button is as wide as the field is high, and fills its height: the control height, which the tokens raise from 40px
+   to 44px under a coarse pointer, so on a touch screen it is a full touch target. */
+.cms-input-reveal .cms-input { flex: 1; min-width: 0; padding-inline-end: calc(var(--cms-control-height-md) + 2px); }
 .cms-input-reveal__button {
-    position: absolute; top: 1px; bottom: 1px; right: 1px; width: var(--cms-control-height-md);
+    position: absolute; inset-block: 1px; inset-inline-end: 1px; width: var(--cms-control-height-md);
     display: inline-flex; align-items: center; justify-content: center;
     border: 0; border-radius: var(--cms-radius-control); background: transparent; color: var(--cms-text-muted); cursor: pointer;
 }

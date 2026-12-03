@@ -196,19 +196,20 @@ describe('TextField: a password shown and hidden again', () => {
         return <TextField label="Password" type="password" value={value} onChange={setValue} reveal={{ show: 'Show password', hide: 'Hide password' }} {...props} />;
     };
 
-    it('the eye shows what is typed, and hides it again, keeping the value and naming the field it controls', async () => {
+    it('the eye shows what is typed, and hides it again, keeping the value and naming the field it controls; its name says what a press does next, so it carries no pressed state', async () => {
         render(<Controlled autoComplete="new-password" />);
         const field = screen.getByLabelText('Password');
         await userEvent.type(field, 'mail secret');
         expect(field).toHaveAttribute('type', 'password');
         expect(field).toHaveAttribute('autocomplete', 'new-password');
         const eye = screen.getByRole('button', { name: 'Show password' });
-        expect(eye).toHaveAttribute('aria-pressed', 'false');
+        expect(eye).not.toHaveAttribute('aria-pressed');
         expect(eye).toHaveAttribute('aria-controls', field.id);
         await userEvent.click(eye);
         expect(field).toHaveAttribute('type', 'text');
         expect(field).toHaveValue('mail secret');
-        expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Hide password' })).not.toHaveAttribute('aria-pressed');
+        expect(screen.queryByRole('button', { name: 'Show password' })).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
         expect(field).toHaveAttribute('type', 'password');
     });
@@ -226,8 +227,9 @@ describe('TextField: a password shown and hidden again', () => {
     });
 
     it('the field\'s text keeps clear of the eye, which is as high as the field and has its own focus ring', () => {
-        expect(css).toMatch(/\.cms-input-reveal \.cms-input \{[^}]*padding-right: calc\(var\(--cms-control-height-md\)/);
-        expect(css).toMatch(/\.cms-input-reveal__button \{[^}]*width: var\(--cms-control-height-md\)/);
+        expect(css).toMatch(/\.cms-input-reveal \.cms-input \{[^}]*padding-inline-end: calc\(var\(--cms-control-height-md\)/);
+        expect(css).toMatch(/\.cms-input-reveal__button \{[^}]*inset-inline-end: 1px; width: var\(--cms-control-height-md\)/);
+        expect(css).not.toMatch(/\.cms-input-reveal[^{]*\{[^}]*(padding-right|\bright:)/);
         expect(css).toMatch(/\.cms-input-reveal__button:focus-visible \{ outline: 2px solid var\(--cms-focus-ring\)/);
     });
 });

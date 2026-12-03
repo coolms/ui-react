@@ -79,7 +79,8 @@ export interface TextFieldProps extends FieldFrame, Constraints {
     readonly autoComplete?: string;
     /**
      * A password field's show and hide button, by its two names: an eye at the field's end that shows what is typed and
-     * hides it again. Without them a password field has none.
+     * hides it again. Its name says what a press does next (show, then hide), so it is a plain button, not a pressed
+     * toggle. Without the names a password field has none.
      */
     readonly reveal?: { readonly show: string; readonly hide: string };
 }
@@ -175,7 +176,6 @@ export function TextField({ label, help, error, disabled, readOnly, pinned, valu
                         type="button"
                         className="cms-input-reveal__button"
                         aria-controls={id}
-                        aria-pressed={revealed}
                         aria-label={revealed ? reveal.hide : reveal.show}
                         title={revealed ? reveal.hide : reveal.show}
                         disabled={disabled}
