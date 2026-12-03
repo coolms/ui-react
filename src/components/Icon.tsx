@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import icons from './icons.json';
+import icons from './icons.json' with { type: 'json' };
 
 /**
  * The icons the Workspace draws: one stroke style, 24 units, coloured by the text around them. Their drawings and the
