@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button.js';
+import { iconForName, NamedIcon } from './Icon.js';
 import { cx, Glyph } from './internal.js';
 
 export interface ToastProps {
@@ -56,15 +57,18 @@ export interface EmptyStateProps {
     /** Why there is nothing, and what would bring something. */
     readonly hint?: ReactNode;
     readonly action?: ReactNode;
+    /** An icon name from the icon list (as the server's nodes name them), drawn above the title, decorative. */
+    readonly icon?: string;
 }
 
 /**
  * Nothing to show, and why; optionally what to do (contract component `empty-state`: default, with-action). Drawn as the
  * state component's empty state at page size: centred both ways in the free area it fills, as `State` draws it.
  */
-export function EmptyState({ title, hint, action }: EmptyStateProps): ReactNode {
+export function EmptyState({ title, hint, action, icon }: EmptyStateProps): ReactNode {
     return (
         <div className="cms-state cms-state--empty cms-state--page" role="status" aria-live="polite" data-kind="empty">
+            {icon !== undefined && iconForName(icon) !== null ? <span className="cms-state__icon" aria-hidden="true"><NamedIcon name={icon} size={32} /></span> : null}
             <span className="cms-state__text">
                 <span className="cms-state__title">{title}</span>
                 {hint != null ? <span className="cms-state__description">{hint}</span> : null}
