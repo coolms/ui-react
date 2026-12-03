@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.40 (2026-12-03)
+
+A password field can show what is typed, and a host can tell the browser what may fill a field.
+
+- `TextField`: `reveal: { show, hide }` draws an eye at a password field's end that shows the typed text and hides it again, keeping the value. It names the field it controls, and its name says what a press does next, so it carries no pressed state. It is as wide as the field is high (a full touch target under a coarse pointer), and the field's text keeps clear of it. It is not drawn on a field that is not a password, on one that is read-only or pinned, or without its two names. (#159)
+- `TextField`: `autoComplete` is passed to the input as given, so a host can follow a server's `new-password`. (#159)
+- `Icon`: `eye` and `eye-off`, read from the server's `eye` and `eye-slash`. (#159)
+
 ## 0.1.0-alpha.39 (2026-12-02)
 
 A refused phone action says why on a press, and an avatar for no one shows no letters.
