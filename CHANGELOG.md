@@ -2,6 +2,12 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.44 (2026-12-03)
+
+A list row's time in the muted text colour.
+
+- `List`: a row's time or date is in the muted text colour, as its secondary line is, no longer in the purple meta colour. (#177)
+
 ## 0.1.0-alpha.43 (2026-12-03)
 
 The pane toolbar's primary in the accent, and the icons as one data file every host draws them from.
