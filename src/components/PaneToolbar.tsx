@@ -303,6 +303,7 @@ export function PaneToolbar({ label, actions: given, onAction, status, moreLabel
         <ToolbarAction
             key={a.id}
             action={a}
+            primary={a.id === primaryId}
             labels={!layout.bare.has(a.id)}
             overflowed={hiddenNow.has(a.id)}
             pinned={pinned.has(a.id)}
@@ -405,8 +406,10 @@ export function PaneToolbar({ label, actions: given, onAction, status, moreLabel
 /** The one tip a toolbar action has, by the id its dismissal keeps. */
 const TIP = 'tip';
 
-function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, menuOpen, onChoose, onFocus }: {
+function ToolbarAction({ action, primary, labels, overflowed, pinned, tabbable, tipOff, menuOpen, onChoose, onFocus }: {
     readonly action: PaneToolbarAction;
+    /** The row's primary: drawn in the accent, as a section header's primary, with or without its label. */
+    readonly primary: boolean;
     readonly labels: boolean;
     readonly overflowed: boolean;
     readonly pinned: boolean;
@@ -441,7 +444,7 @@ function ToolbarAction({ action, labels, overflowed, pinned, tabbable, tipOff, m
     return (
         <button
             type="button"
-            className={cx('cms-pane-toolbar__action', !showLabel && 'cms-pane-toolbar__action--bare', iconless && 'cms-pane-toolbar__action--text', isMenu && 'cms-pane-toolbar__action--menu', action.danger && 'is-danger')}
+            className={cx('cms-pane-toolbar__action', primary && 'cms-pane-toolbar__action--primary', !showLabel && 'cms-pane-toolbar__action--bare', iconless && 'cms-pane-toolbar__action--text', isMenu && 'cms-pane-toolbar__action--menu', action.danger && 'is-danger')}
             data-action={action.id}
             data-stop={action.id}
             {...(overflowed ? { 'data-overflowed': '' } : {})}
