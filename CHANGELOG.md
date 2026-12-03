@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- The icons' drawings and the server's names for them are one data file, `src/components/icons.json`, exported as `@coolms/ui-react/icons.json`: the source every host draws the icons from, the mobile app included. `Icon`, `NamedIcon` and `BOOTSTRAP_ICONS` read it, and every icon draws as before.
+
 ## 0.1.0-alpha.42 (2026-12-03)
 
 One empty state in two sizes, from design-tokens v0.37.0's state tokens.
