@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- The purple meta tone is used nowhere: a field's pinned line is in the muted text colour, and an avatar's offline presence dot is a neutral grey (`--cms-border-control`). A test fails on any `--cms-meta-*` in the kit's sources.
+
 ## 0.1.0-alpha.44 (2026-12-03)
 
 A list row's time in the muted text colour.

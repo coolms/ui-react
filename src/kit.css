@@ -83,7 +83,7 @@
 .cms-field.is-invalid .cms-input { border-color: var(--cms-danger); }
 .cms-field__help { margin: 0; color: var(--cms-text-muted); font-size: 0.875em; }
 .cms-field__error { margin: 0; color: var(--cms-danger-text); font-size: 0.875em; }
-.cms-field__pinned { margin: 0; color: var(--cms-meta-text); font-size: 0.875em; display: flex; gap: 4px; align-items: center; }
+.cms-field__pinned { margin: 0; color: var(--cms-text-muted); font-size: 0.875em; display: flex; gap: 4px; align-items: center; }
 
 /* Toggle: the label on the switch's baseline */
 .cms-toggle-row { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; margin-bottom: 12px; }
@@ -367,7 +367,7 @@
 .cms-avatar__presence { position: absolute; right: 0; bottom: 0; width: 28%; height: 28%; border: 2px solid var(--cms-surface); border-radius: 50%; }
 .cms-avatar__presence.is-online { background: var(--cms-success); }
 .cms-avatar__presence.is-away { background: var(--cms-warning); }
-.cms-avatar__presence.is-offline { background: var(--cms-meta-subtle); }
+.cms-avatar__presence.is-offline { background: var(--cms-border-control); }
 .cms-avatar__presence.is-connected { background: var(--cms-success); }
 .cms-avatar__presence.is-reconnecting { background: var(--cms-warning); }
 .cms-avatar__presence.is-disconnected { background: var(--cms-text-muted); }
