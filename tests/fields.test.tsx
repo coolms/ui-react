@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, Select, SignInForm, TextArea, TextField, Toggle, writtenOut } from '../src';
@@ -186,5 +187,47 @@ describe('TextArea', () => {
         render(<><TextArea label="Note" value="Fixed" readOnly /><TextArea label="Policy" value="P" pinned="Set by the deployment" /></>);
         expect(screen.getByRole('textbox', { name: 'Note' })).toHaveAttribute('readonly');
         expect(screen.getByRole('textbox', { name: 'Policy' })).toHaveAttribute('readonly');
+    });
+});
+
+describe('TextField: a password shown and hidden again', () => {
+    const Controlled = (props: { readonly autoComplete?: string; readonly readOnly?: boolean }) => {
+        const [value, setValue] = useState('');
+        return <TextField label="Password" type="password" value={value} onChange={setValue} reveal={{ show: 'Show password', hide: 'Hide password' }} {...props} />;
+    };
+
+    it('the eye shows what is typed, and hides it again, keeping the value and naming the field it controls', async () => {
+        render(<Controlled autoComplete="new-password" />);
+        const field = screen.getByLabelText('Password');
+        await userEvent.type(field, 'mail secret');
+        expect(field).toHaveAttribute('type', 'password');
+        expect(field).toHaveAttribute('autocomplete', 'new-password');
+        const eye = screen.getByRole('button', { name: 'Show password' });
+        expect(eye).toHaveAttribute('aria-pressed', 'false');
+        expect(eye).toHaveAttribute('aria-controls', field.id);
+        await userEvent.click(eye);
+        expect(field).toHaveAttribute('type', 'text');
+        expect(field).toHaveValue('mail secret');
+        expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+        await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+        expect(field).toHaveAttribute('type', 'password');
+    });
+
+    it('no eye without its names, on a field not a password, or on one that cannot be changed', () => {
+        const { unmount } = render(<TextField label="Password" type="password" value="" />);
+        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.getByLabelText('Password')).not.toHaveAttribute('autocomplete');
+        unmount();
+        const again = render(<TextField label="Name" value="" reveal={{ show: 'Show', hide: 'Hide' }} />);
+        expect(screen.queryByRole('button')).toBeNull();
+        again.unmount();
+        render(<Controlled readOnly />);
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('the field\'s text keeps clear of the eye, which is as high as the field and has its own focus ring', () => {
+        expect(css).toMatch(/\.cms-input-reveal \.cms-input \{[^}]*padding-right: calc\(var\(--cms-control-height-md\)/);
+        expect(css).toMatch(/\.cms-input-reveal__button \{[^}]*width: var\(--cms-control-height-md\)/);
+        expect(css).toMatch(/\.cms-input-reveal__button:focus-visible \{ outline: 2px solid var\(--cms-focus-ring\)/);
     });
 });
