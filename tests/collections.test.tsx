@@ -93,3 +93,19 @@ describe('a menu item\'s icon', () => {
         expect(css).toMatch(/\.cms-menu__label > svg \{ flex: none; \}/);
     });
 });
+
+describe('a list with no rows', () => {
+    it('is the page empty state: its icon, title and one line, centred in the pane', () => {
+        const { container, rerender } = render(<List label="Files" rows={[]} emptyTitle="This folder is empty." emptyHint="Add files with New." emptyIcon="folder2-open" />);
+        const state = screen.getByRole('status');
+        expect(state).toHaveClass('cms-state', 'cms-state--page', 'cms-state--empty');
+        expect(container.querySelector('.cms-state__icon')).toHaveAttribute('aria-hidden', 'true');
+        expect(container.querySelector('.cms-state__icon svg')).toHaveAttribute('width', '32');
+        expect(state).toHaveTextContent('This folder is empty.Add files with New.');
+        // Without an icon, or with a name the kit does not draw, no empty box is left.
+        rerender(<List label="Files" rows={[]} emptyTitle="This folder is empty." />);
+        expect(container.querySelector('.cms-state__icon')).toBeNull();
+        rerender(<List label="Files" rows={[]} emptyTitle="This folder is empty." emptyIcon="no-such-icon" />);
+        expect(container.querySelector('.cms-state__icon')).toBeNull();
+    });
+});

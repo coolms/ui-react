@@ -1,6 +1,6 @@
 {
   "$comment": "The components every CoolMS UI kit provides, by name, and the states each must render. A kit declares which of its components implements each entry (kit.contract.json); tools/check-kit.mjs fails when one is missing, or a state is. Names follow ui-angular's where it has one.",
-  "version": "0.26.0",
+  "version": "0.28.0",
   "components": {
     "button": {
       "purpose": "An action. Primary, secondary, danger; an icon may lead.",
@@ -274,7 +274,7 @@
         "description": "string, optional: why, or what to do",
         "icon": "string, optional, the empty kind only: an icon name from contract/icons.json, drawn above the title in the state's text colour, decorative",
         "action": "optional: a label and a handler -- Retry for an error, or what an empty state suggests; for elevation-required the kit's own Elevate, the same flow the error banner offers. denied never offers an action: a refusal is the server's last word, and a retry or a request would only be refused again",
-        "placement": "page (centred in the content area) | block (centred in its card) | inline (small, beside text)"
+        "placement": "page (a pane or a page: the icon, the title, one line and at most one action, centred both ways in the free area; state-icon-size-page, state-gap, state-text-gap, state-measure, state-page-padding-*, state-title-*, state-description-*) | block (a section inside a card: one muted line, no icon, aligned with the card's text; state-block-size, state-block-color; the title is the line, a description is not drawn) | inline (small, beside text)"
       },
       "behaviour": [
         "loading shows nothing at all -- neither spinner nor title -- until state-delay (300ms), then both together, so a read that answers sooner shows nothing; the spinner is drawn, never a glyph. A kit may have its title announced to assistive technology from the start, visually hidden until the delay",
@@ -434,7 +434,7 @@
         "Busy: an action whose work is under way shows a spinner in its icon's place, spinner-size-inline, after state-delay, so a quick one shows nothing; it is aria-busy=\"true\", keeps its label and name, and a second press does not run it again",
         "Keys: role=\"toolbar\" with the host's label, and one Tab stop: Tab enters on the action focused last, the first at the start; Left and Right move between the actions shown and More actions, without wrapping; Home and End go to the first and the last. Disabled actions are reached; separators and the status slot are not",
         "More actions: aria-haspopup=\"menu\" and aria-expanded, named by moreLabel. Enter, Space or Down opens the menu on its first item, Up on its last; Up and Down move in it; Escape closes it and returns focus to More actions; Tab closes it",
-        "At tablet and phone widths, below breakpoint-desktop, each action is at least touch-target-min square, and the row stays pane-toolbar-height with space-1 above and below it. Below breakpoint-tablet one pane shows at a time; the rules are the same, measured on the row",
+        "Where the primary pointer is coarse (a touch screen: the media feature pointer: coarse), at any width, each action is at least touch-target-min square, and the row stays pane-toolbar-height with space-1 above and below it; a fine pointer keeps the desktop size at every width, a desktop browser in a narrow window included, so a row of the same width gives way the same with a mouse at 768px as at 1440px. section-header's row 1 follows the same rule. Below breakpoint-tablet one pane shows at a time; the rules are the same, measured on the row",
         "The row's height never changes with the selection, and it is drawn whatever is selected. With nothing selected it shows the actions on what its column shows (a folder's Upload, New folder, New); with a selection, the actions on the selection, and the status slot says how many are selected. View controls (the layout, the sort) sit at its end, as their icons alone at every width: they are modes, not actions, and take no part in the giving way; each has its name as its tooltip and its accessible name. A path the row holds (a folder's breadcrumb, where a host puts it in the row) gives way last, after every action, as section-header's title does: cut with an ellipsis down to 64px only once the actions have given way. In the Workspace the bar's buttons are quiet (button, quiet), its primary action (a folder's Upload) included: the screen's one filled button is the first column's section-header primary. In the admin the bar's primary (a folder's Upload) is filled; its actions show their labels while they fit, as every row does."
       ],
       "mail": {

@@ -321,10 +321,10 @@ export function FilePicker(props: FilePickerProps): ReactNode {
                 const el = e.currentTarget;
                 if (el.scrollTop + el.clientHeight >= el.scrollHeight - PAGE_AHEAD_PX) more();
             }}>
-                {listing.status === 'loading' ? <State kind="loading" title={labels.loading} placement="block" /> : null}
-                {listing.status === 'error' ? <State kind="error" title={labels.error} placement="block" action={{ label: labels.retry, onAction: () => { restarted.current = false; setReads((n) => n + 1); } }} /> : null}
-                {listing.status === 'denied' ? <State kind="denied" title={labels.denied} placement="block" /> : null}
-                {listing.status === 'ready' && entries.length === 0 ? <State kind="empty" title={labels.empty} placement="block" /> : null}
+                {listing.status === 'loading' ? <State kind="loading" title={labels.loading} placement="page" /> : null}
+                {listing.status === 'error' ? <State kind="error" title={labels.error} placement="page" action={{ label: labels.retry, onAction: () => { restarted.current = false; setReads((n) => n + 1); } }} /> : null}
+                {listing.status === 'denied' ? <State kind="denied" title={labels.denied} placement="page" /> : null}
+                {listing.status === 'ready' && entries.length === 0 ? <State kind="empty" title={labels.empty} placement="page" /> : null}
                 <div
                     ref={listbox}
                     role="listbox"
