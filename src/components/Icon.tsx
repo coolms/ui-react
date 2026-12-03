@@ -6,7 +6,7 @@ export type IconName =
     | 'inbox' | 'archive' | 'trash' | 'paperclip' | 'mic' | 'speaker' | 'user-plus' | 'phone-off' | 'video' | 'info'
     | 'chevron-down' | 'chevron-left' | 'plus' | 'folder' | 'check' | 'server' | 'reply' | 'more'
     | 'download' | 'print' | 'open-separately' | 'important' | 'forward' | 'refresh' | 'file-code' | 'mail-open' | 'copy' | 'user'
-    | 'folder-plus' | 'folder-x' | 'user-check' | 'user-x' | 'upload' | 'users' | 'settings' | 'hash' | 'funnel';
+    | 'folder-plus' | 'folder-x' | 'user-check' | 'user-x' | 'upload' | 'users' | 'settings' | 'hash' | 'funnel' | 'eye' | 'eye-off';
 
 const PATHS: Readonly<Record<IconName, ReactNode>> = {
     mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
@@ -70,6 +70,9 @@ const PATHS: Readonly<Record<IconName, ReactNode>> = {
     hash: <path d="M10 4 8 20M16 4l-2 16M5 9h15M4 15h15" />,
     // A funnel: a list's filter.
     funnel: <path d="M4 5h16l-6 8v6l-4-2v-4Z" />,
+    // An eye: what is hidden is shown. Struck through: it is hidden again.
+    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+    'eye-off': <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /><path d="m4 4 16 16" /></>,
     important: <path d="M4 6h11l5 6-5 6H4l4-6-4-6Z" />,
 };
 
@@ -150,6 +153,8 @@ export const BOOTSTRAP_ICONS: Readonly<Record<string, IconName>> = {
     paperclip: 'paperclip',
     hash: 'hash',
     funnel: 'funnel',
+    eye: 'eye',
+    'eye-slash': 'eye-off',
 };
 
 /** The kit's icon for a server's (Bootstrap Icons) name; null for a name the table does not hold. */

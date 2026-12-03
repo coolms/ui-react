@@ -878,3 +878,17 @@
     .cms-pane-toolbar__action { min-height: var(--cms-touch-target-min, 44px); }
     .cms-pane-toolbar__action--bare, .cms-pane-toolbar__more { min-width: var(--cms-touch-target-min, 44px); min-height: var(--cms-touch-target-min, 44px); }
 }
+
+/* A password field's show and hide button: an eye at the field's end, the field's text kept clear of it. */
+.cms-input-reveal { position: relative; display: flex; align-items: center; }
+/* The button is as wide as the field is high, and fills its height: the control height, which the tokens raise from 40px
+   to 44px under a coarse pointer, so on a touch screen it is a full touch target. */
+.cms-input-reveal .cms-input { flex: 1; min-width: 0; padding-inline-end: calc(var(--cms-control-height-md) + 2px); }
+.cms-input-reveal__button {
+    position: absolute; inset-block: 1px; inset-inline-end: 1px; width: var(--cms-control-height-md);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: var(--cms-radius-control); background: transparent; color: var(--cms-text-muted); cursor: pointer;
+}
+.cms-input-reveal__button:hover:not(:disabled) { color: var(--cms-text); }
+.cms-input-reveal__button:focus-visible { outline: 2px solid var(--cms-focus-ring); outline-offset: -2px; }
+.cms-input-reveal__button:disabled { cursor: not-allowed; }
