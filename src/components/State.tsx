@@ -9,7 +9,12 @@ import { cx, Glyph } from './internal.js';
  */
 export type StateKind = 'loading' | 'empty' | 'error' | 'denied';
 
-/** page: centred in the content area; block: centred in its card; inline: small, beside text. */
+/**
+ * Where it stands, which sets its size: `page` (a pane or a page: the icon, the title, one line and at most one action,
+ * centred both ways in the free area it fills), `block` (a section inside a card: one muted line, no icon, aligned with
+ * the card's text; its title is the line, a description is not drawn, an action is a link beside it), or `inline`
+ * (small, beside text).
+ */
 export type StatePlacement = 'page' | 'block' | 'inline';
 
 export interface StateProps {
@@ -53,7 +58,7 @@ function Spinner(): ReactNode {
  * nor title -- until the state delay has passed, then both together, while its title is in the live region from the
  * start, visually hidden.
  */
-export function State({ kind, title, description, action, placement = 'block', icon }: StateProps): ReactNode {
+export function State({ kind, title, description, action, placement = 'page', icon }: StateProps): ReactNode {
     const [shown, setShown] = useState(kind !== 'loading');
     useEffect(() => {
         if (kind !== 'loading') {
@@ -65,6 +70,8 @@ export function State({ kind, title, description, action, placement = 'block', i
         return () => window.clearTimeout(timer);
     }, [kind]);
 
+    // A section inside a card is one muted line: no icon, no glyph, no description.
+    const inCard = placement === 'block';
     return (
         <div
             className={cx('cms-state', `cms-state--${kind}`, `cms-state--${placement}`, !shown && 'is-waiting')}
@@ -73,13 +80,13 @@ export function State({ kind, title, description, action, placement = 'block', i
             data-kind={kind}
         >
             {kind === 'loading' ? <Spinner /> : null}
-            {kind === 'error' || kind === 'denied' ? <Glyph name={kind === 'error' ? 'warning' : 'lock'} /> : null}
-            {kind === 'empty' && icon !== undefined && iconForName(icon) !== null ? <span className="cms-state__icon" aria-hidden="true"><NamedIcon name={icon} size={placement === 'page' ? 32 : 24} /></span> : null}
+            {(kind === 'error' || kind === 'denied') && !inCard ? <Glyph name={kind === 'error' ? 'warning' : 'lock'} /> : null}
+            {kind === 'empty' && !inCard && icon !== undefined && iconForName(icon) !== null ? <span className="cms-state__icon" aria-hidden="true"><NamedIcon name={icon} size={placement === 'page' ? 32 : 24} /></span> : null}
             <span className="cms-state__text">
                 <span className="cms-state__title">{title}</span>
-                {description !== undefined ? <span className="cms-state__description">{description}</span> : null}
+                {description !== undefined && !inCard ? <span className="cms-state__description">{description}</span> : null}
             </span>
-            {action !== undefined && kind !== 'denied' ? <Button className="cms-state__action" onClick={action.onAction}>{action.label}</Button> : null}
+            {action !== undefined && kind !== 'denied' ? <Button className="cms-state__action" variant={inCard ? 'quiet' : 'secondary'} onClick={action.onAction}>{action.label}</Button> : null}
         </div>
     );
 }
