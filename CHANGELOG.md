@@ -5,6 +5,7 @@ All notable changes to `@coolms/ui-react` are listed here. Versions follow [sema
 ## Unreleased
 
 - The purple meta tone is used nowhere: a field's pinned line is in the muted text colour, and an avatar's offline presence dot is a neutral grey (`--cms-border-control`). A test fails on any `--cms-meta-*` in the kit's sources.
+- The blue tone is used nowhere: an informational toast is grey (its stripe `--cms-border-strong`, its glyph `--cms-text-muted`). A test fails on any `--cms-primary-*` or `--cms-info-*` in the kit's sources.
 
 ## 0.1.0-alpha.44 (2026-12-03)
 
