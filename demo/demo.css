@@ -17,5 +17,5 @@ body {
     background: var(--cms-surface);
     min-width: 0;
 }
-.demo-state figcaption { margin-bottom: 8px; font: 0.75rem var(--cms-font-mono); color: var(--cms-meta-text); }
+.demo-state figcaption { margin-bottom: 8px; font: 0.75rem var(--cms-font-mono); color: var(--cms-text-muted); }
 .demo-note { margin: 0; color: var(--cms-text-muted); }
