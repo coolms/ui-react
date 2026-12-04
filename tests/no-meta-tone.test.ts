@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-/** Every source the kit draws with, as text: its styles and its components; the vendored token file is design-tokens' own. */
+/**
+ * Every source the kit draws with, as text: its styles and its components, and the demo page's own; the vendored token
+ * file is design-tokens' own, and the demo's build is made from these.
+ */
 const SOURCES = Object.entries(
-    import.meta.glob<string>(['../src/**/*.{css,ts,tsx}', '!../src/tokens/**'], { query: '?raw', import: 'default', eager: true }),
+    import.meta.glob<string>(['../src/**/*.{css,ts,tsx}', '!../src/tokens/**', '../demo/**/*.{css,ts,tsx}', '!../demo/dist/**'], { query: '?raw', import: 'default', eager: true }),
 );
 
 /** A use of the meta tokens (--cms-meta, -subtle, -text), not of a token that only has meta in its name. */
@@ -16,6 +19,7 @@ describe('the meta tone', () => {
 
     it('is used nowhere: each colour has one meaning, and the purple meta tone has none', () => {
         expect(SOURCES.length).toBeGreaterThan(10);
+        expect(SOURCES.some(([file]) => file.startsWith('../demo/'))).toBe(true);
         const found = SOURCES.flatMap(([file, text]) => text.split('\n').flatMap((line, at) => (META.test(line) ? [`${file}:${String(at + 1)}`] : [])));
         expect(found).toEqual([]);
     });
