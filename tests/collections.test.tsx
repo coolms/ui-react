@@ -149,8 +149,10 @@ describe('a menu\'s refused items', () => {
 });
 
 describe('a toast at phone width', () => {
-    it('sits above the bottom section bar, never over it', () => {
-        expect(css).toMatch(/:root:has\(\.cms-shell\) \.cms-toast-region \{ bottom: calc\(var\(--cms-tabbar-height\) \+ env\(safe-area-inset-bottom, 0px\) \+ 8px\); \}/);
+    it('sits above the bottom section bar and a screen\'s floating primary, never over either', () => {
+        expect(css).toMatch(/:root:has\(\.cms-shell\) \.cms-toast-region \{ bottom: calc\(var\(--cms-tabbar-height\) \+ env\(safe-area-inset-bottom, 0px\) \+ 8px \+ var\(--toast-lift, 0px\)\); \}/);
+        // Above a screen's floating primary too, by that button's own height and gap.
+        expect(css).toMatch(/:root:has\(\.cms-shell \.cms-screen__primary\) \{ --toast-lift: calc\(var\(--cms-control-height-lg\) \+ var\(--cms-space-3\) \+ var\(--cms-space-4\)\); \}/);
     });
 });
 

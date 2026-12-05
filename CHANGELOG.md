@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- At phone width a toast also sits above a screen's floating primary when one is shown, so it never covers that button. A host with a floating button of its own lifts the toast by setting `--toast-lift`.
+
 ## 0.1.0-alpha.46 (2026-12-06)
 
 A menu says a reason its refused items share once, at its top; labels keep one line; a phone toast sits above the section bar.
