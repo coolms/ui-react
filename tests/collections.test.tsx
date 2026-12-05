@@ -107,6 +107,53 @@ describe('ContextMenu', () => {
     });
 });
 
+describe('a menu\'s refused items', () => {
+    const refused = (id: string, refusal: string): MenuItem => ({ id, label: id, offer: offerFor('denied', { elevates: false, showRefused: true, refusal }), onSelect: vi.fn() });
+    const open: MenuItem = { id: 'Open', label: 'Open', offer: offerFor('allowed', { elevates: false }), onSelect: vi.fn() };
+    const said = 'This mailbox is shared with you to read only.';
+
+    it('one reason given by every refused item is said once, at the top, and each item only dimmed', () => {
+        render(<ContextMenu at={{ x: 10, y: 10 }} items={[refused('New folder inside', said), refused('Rename', said), refused('Mark all as read', said)]} onClose={() => undefined} />);
+        const menu = screen.getByRole('menu');
+        expect(menu.querySelectorAll('.cms-menu__reason')).toHaveLength(1);
+        expect(menu.firstElementChild).toHaveClass('cms-menu__reason');
+        expect(menu.firstElementChild).toHaveTextContent(said);
+        expect(menu.querySelectorAll('.cms-menu__refusal')).toHaveLength(0);
+        for (const item of screen.getAllByRole('menuitem')) {
+            expect(item).toHaveAttribute('aria-disabled', 'true');
+            expect(item).toHaveAccessibleDescription(said);
+            expect(item).toHaveTextContent(item.querySelector('.cms-menu__label')!.textContent!);
+        }
+    });
+
+    it('reasons that differ, or a lone one, go on a line of their own under their item\'s label', () => {
+        const { unmount } = render(<ContextMenu at={{ x: 10, y: 10 }} items={[open, refused('Rename', 'A system folder keeps its name.'), refused('Delete', said)]} onClose={() => undefined} />);
+        expect(screen.getByRole('menu').querySelector('.cms-menu__reason')).toBeNull();
+        const [, rename, del] = screen.getAllByRole('menuitem');
+        for (const [item, why] of [[rename, 'A system folder keeps its name.'], [del, said]] as const) {
+            const text = item!.querySelector('.cms-menu__text')!;
+            expect([...text.children].map((child) => child.className)).toEqual(['cms-menu__label', 'cms-menu__refusal']);
+            expect(item).toHaveAccessibleDescription(why);
+        }
+        unmount();
+        render(<ContextMenu at={{ x: 10, y: 10 }} items={[open, refused('Rename', said)]} onClose={() => undefined} />);
+        expect(screen.getByRole('menu').querySelector('.cms-menu__reason')).toBeNull();
+        expect(screen.getAllByRole('menuitem')[1]!.querySelector('.cms-menu__refusal')).toHaveTextContent(said);
+    });
+
+    it('a label keeps one line, never wrapped word by word, its reason the line below', () => {
+        expect(css).toMatch(/\.cms-menu__text \{ display: flex; flex: 1; flex-direction: column;/);
+        expect(css).toMatch(/\.cms-menu__label-text \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+        expect(css).toMatch(/\.cms-menu \{ max-width: calc\(100vw - 16px\); \}/);
+    });
+});
+
+describe('a toast at phone width', () => {
+    it('sits above the bottom section bar, never over it', () => {
+        expect(css).toMatch(/:root:has\(\.cms-shell\) \.cms-toast-region \{ bottom: calc\(var\(--cms-tabbar-height\) \+ env\(safe-area-inset-bottom, 0px\) \+ 8px\); \}/);
+    });
+});
+
 describe('a menu item\'s icon', () => {
     it('stands on one line with its words, centred on them', () => {
         expect(css).toMatch(/\.cms-menu__label \{ display: flex; flex: 1; align-items: center;[^}]*min-width: 0; \}/);

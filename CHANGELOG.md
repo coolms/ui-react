@@ -2,6 +2,12 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- `ContextMenu`: a reason given by every refused item (two or more) is said once, at the top of the menu, and the items are only dimmed; reasons that differ, or a lone one, go on a line of their own under the item's label. A refused item's label and icon are dimmed and its reason stays legible.
+- `ContextMenu`: an item's label keeps one line, never wrapped word by word; it is cut with an ellipsis only where the screen is narrower than it. The menu is never wider than the screen.
+- At phone width a toast sits above the bottom section bar, never over it.
+
 ## 0.1.0-alpha.45 (2026-12-05)
 
 No purple meta tone and no blue tone left in the kit, and a context menu can open upwards from its point.
