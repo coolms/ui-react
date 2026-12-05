@@ -65,6 +65,25 @@ describe('ContextMenu', () => {
         expect(drawn[0]).toHaveFocus();
     });
 
+    it('opens with its top left at the point, or with its bottom right there (upwards from a floating button), inside the viewport', () => {
+        const spy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
+        const spyH = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(96);
+        // A menu 160 x 96 px.
+        const place = () => {
+            const menu = screen.getByRole('menu');
+            return { left: menu.style.left, top: menu.style.top };
+        };
+        const { rerender } = render(<ContextMenu at={{ x: 300, y: 400 }} items={items()} onClose={() => undefined} />);
+        expect(place()).toEqual({ left: '300px', top: '400px' });
+        rerender(<ContextMenu at={{ x: 300, y: 400 }} corner="bottom-right" items={items()} onClose={() => undefined} />);
+        expect(place()).toEqual({ left: '140px', top: '304px' });
+        // Near the top left, upwards still stays inside the viewport.
+        rerender(<ContextMenu at={{ x: 50, y: 40 }} corner="bottom-right" items={items()} onClose={() => undefined} />);
+        expect(place()).toEqual({ left: '0px', top: '0px' });
+        spy.mockRestore();
+        spyH.mockRestore();
+    });
+
     it('a refused item does nothing; a chosen one closes the menu', async () => {
         const onSelect = vi.fn();
         const onClose = vi.fn();
