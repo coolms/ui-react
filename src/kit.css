@@ -789,8 +789,11 @@
 
 /* Phone: a bottom tab bar instead of the rail, one pane at a time with Back, sign-in alone. */
 @media (max-width: 599.98px) {
-    /* A toast sits above the bottom section bar, never over it, wherever the shell draws that bar. */
-    :root:has(.cms-shell) .cms-toast-region { bottom: calc(var(--cms-tabbar-height) + env(safe-area-inset-bottom, 0px) + 8px); }
+    /* A toast sits above the bottom section bar, never over it, wherever the shell draws that bar; and above a screen's
+       floating primary when one is shown (its height and its gap), so it never covers that button either. A host with
+       a floating button of its own lifts the toast by setting --toast-lift. */
+    :root:has(.cms-shell) .cms-toast-region { bottom: calc(var(--cms-tabbar-height) + env(safe-area-inset-bottom, 0px) + 8px + var(--toast-lift, 0px)); }
+    :root:has(.cms-shell .cms-screen__primary) { --toast-lift: calc(var(--cms-control-height-lg) + var(--cms-space-3) + var(--cms-space-4)); }
     .cms-shell {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: var(--cms-topbar-height) minmax(0, 1fr) calc(var(--cms-tabbar-height) + env(safe-area-inset-bottom, 0px));
