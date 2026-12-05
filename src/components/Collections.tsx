@@ -238,7 +238,7 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
                 {item.offer.locked ? <Glyph name="lock" /> : null}
                 {/* The label keeps one line; an item's own reason goes on the line below it. */}
                 <span className="cms-menu__text">
-                    <span className="cms-menu__label"><span className="cms-menu__label-text">{item.label}</span></span>
+                    <span className="cms-menu__label">{item.label}</span>
                     {refused && shared === undefined ? <span id={`${reasons}-${item.id}`} className="cms-menu__refusal">{item.offer.refusal}</span> : null}
                 </span>
             </div>

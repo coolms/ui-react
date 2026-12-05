@@ -143,7 +143,7 @@ describe('a menu\'s refused items', () => {
 
     it('a label keeps one line, never wrapped word by word, its reason the line below', () => {
         expect(css).toMatch(/\.cms-menu__text \{ display: flex; flex: 1; flex-direction: column;/);
-        expect(css).toMatch(/\.cms-menu__label-text \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+        expect(css).toMatch(/\.cms-menu__label \{ display: flex; flex: 1; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; min-width: 0; \}/);
         expect(css).toMatch(/\.cms-menu \{ max-width: calc\(100vw - 16px\); \}/);
     });
 });
