@@ -17,6 +17,11 @@ try {
     console.log(`UNEVALUABLE: design-tokens.lock.json could not be read: ${e.message}`);
     process.exit(2);
 }
+// A lock naming no files would hold nothing to the tag: that is a lock gone wrong, not a clear one.
+if (Object.keys(lock.files ?? {}).length === 0) {
+    console.log('FOUND: design-tokens.lock.json names no files');
+    process.exit(1);
+}
 let found = 0;
 for (const [from, { to, sha256 }] of Object.entries(lock.files ?? {})) {
     let actual;
