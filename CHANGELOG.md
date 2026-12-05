@@ -2,7 +2,9 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.47 (2026-12-06)
+
+A phone toast sits above a floating primary as well as the section bar.
 
 - At phone width a toast also sits above a screen's floating primary when one is shown, so it never covers that button. A host with a floating button of its own lifts the toast by setting `--toast-lift`.
 
