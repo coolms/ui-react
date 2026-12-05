@@ -148,8 +148,8 @@ export interface ContextMenuProps {
 /**
  * The selected object's actions (contract component `context-menu`: open, item-danger, item-locked, item-refused,
  * item-disabled). An item the server withheld is not drawn; a locked one carries its lock; a refused or disabled one
- * stays in the menu, reached by the arrow keys, aria-disabled, with the server's reason under its label and as its
- * description; choosing it does nothing and the menu stays open. Escape, a press outside, or a choice closes it, and focus goes back where it was.
+ * stays in the menu, reached by the arrow keys, aria-disabled, with the server's reason as its description: under its
+ * label, on a line of its own, or once at the top of the menu when every refused item (two or more) gives the same one; choosing it does nothing and the menu stays open. Escape, a press outside, or a choice closes it, and focus goes back where it was.
  * Items with `checked` are a single choice: each a menuitemradio, the current one with a check mark.
  * Items of one `group` are a group named by it, under its name and a line.
  */
@@ -202,8 +202,15 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
         }
     };
 
+    // A reason shared by every refused item, two or more of them, is said once at the top of the menu and the items are
+    // only dimmed; reasons that differ, or a lone one, stand under their own item's label.
+    const refusals = shown.flatMap(i => (i.offer.refusal === undefined ? [] : [i.offer.refusal]));
+    const shared = refusals.length > 1 && refusals.every(r => r === refusals[0]) ? refusals[0] : undefined;
+    const sharedId = `${reasons}-shared`;
+
     const draw = (item: MenuItem) => {
         const refused = item.offer.refusal !== undefined;
+        const describedBy = !refused ? undefined : shared !== undefined ? sharedId : `${reasons}-${item.id}`;
         return (
             <div
                 key={item.id}
@@ -211,7 +218,7 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
                 aria-checked={item.checked}
                 tabIndex={-1}
                 aria-disabled={refused || undefined}
-                aria-describedby={refused ? `${reasons}-${item.id}` : undefined}
+                aria-describedby={describedBy}
                 title={refused ? item.offer.refusal : undefined}
                 className={cx('cms-menu__item', item.danger && 'is-danger', item.offer.locked && 'is-locked', refused && 'is-refused')}
                 onClick={() => {
@@ -229,8 +236,11 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
             >
                 {item.checked !== undefined ? <span className="cms-menu__check">{item.checked ? <Glyph name="check" /> : null}</span> : null}
                 {item.offer.locked ? <Glyph name="lock" /> : null}
-                <span className="cms-menu__label">{item.label}</span>
-                {refused ? <span id={`${reasons}-${item.id}`} className="cms-menu__refusal">{item.offer.refusal}</span> : null}
+                {/* The label keeps one line; an item's own reason goes on the line below it. */}
+                <span className="cms-menu__text">
+                    <span className="cms-menu__label">{item.label}</span>
+                    {refused && shared === undefined ? <span id={`${reasons}-${item.id}`} className="cms-menu__refusal">{item.offer.refusal}</span> : null}
+                </span>
             </div>
         );
     };
@@ -252,6 +262,7 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
             onKeyDown={onKey}
             onContextMenu={e => e.preventDefault()}
         >
+            {shared === undefined ? null : <div id={sharedId} className="cms-menu__reason">{shared}</div>}
             {runs.map((run, i) => (
                 <Fragment key={i}>
                     {i > 0 ? <div className="cms-menu__separator" role="separator" /> : null}

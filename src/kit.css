@@ -391,10 +391,14 @@
     color: var(--cms-text);
     box-shadow: var(--cms-shadow-lg);
 }
+.cms-menu { max-width: calc(100vw - 16px); }
 .cms-menu__item { display: flex; align-items: center; gap: 8px; min-height: var(--cms-row-height-sm); padding: 0 10px; border-radius: var(--cms-radius-sm); cursor: pointer; }
+/* The item's words: the label on one line, never wrapped word by word (clipped only where the screen is narrower than
+   it), and the item's own reason, when it has one, on the line below. */
+.cms-menu__text { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; padding-block: 4px; }
 .cms-menu__item:hover, .cms-menu__item:focus { background: var(--cms-hover-bg); outline: none; }
 /* An item's icon and its words share one line, centred on each other. */
-.cms-menu__label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+.cms-menu__label { display: flex; flex: 1; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; min-width: 0; }
 .cms-menu__label > svg { flex: none; }
 /* A single choice's mark: its place is kept on every choice, so the labels line up. */
 .cms-menu__check { display: inline-flex; flex: none; width: 16px; color: var(--cms-accent-text); }
@@ -403,7 +407,11 @@
 .cms-menu__group { padding: var(--cms-space-1) 10px; color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
 .cms-menu__item.is-danger { color: var(--cms-danger-text); }
 .cms-menu__item.is-refused { color: var(--cms-text-muted); cursor: not-allowed; }
+/* Refused, the label and its icon are dimmed; the reason below stays legible in the muted text colour. */
+.cms-menu__item.is-refused .cms-menu__label, .cms-menu__item.is-refused > svg { opacity: .55; }
 .cms-menu__refusal { font-size: 0.8125em; }
+/* One reason for every refused item, said once over them all. */
+.cms-menu__reason { padding: var(--cms-space-1) 10px var(--cms-space-2); color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
 
 /* One notification: its row (the title, the time, the body in one line until expanded), the chevron beside it, and a
    button action under the text. Unread: the title in weight and a dot. */
@@ -781,6 +789,8 @@
 
 /* Phone: a bottom tab bar instead of the rail, one pane at a time with Back, sign-in alone. */
 @media (max-width: 599.98px) {
+    /* A toast sits above the bottom section bar, never over it, wherever the shell draws that bar. */
+    :root:has(.cms-shell) .cms-toast-region { bottom: calc(var(--cms-tabbar-height) + env(safe-area-inset-bottom, 0px) + 8px); }
     .cms-shell {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: var(--cms-topbar-height) minmax(0, 1fr) calc(var(--cms-tabbar-height) + env(safe-area-inset-bottom, 0px));
