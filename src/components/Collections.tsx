@@ -138,6 +138,11 @@ export interface ContextMenuProps {
      * button opened with Up).
      */
     readonly focus?: 'current' | 'first' | 'last';
+    /**
+     * Which corner of the menu stands at `at`: its top left (the default, a right-click or a menu below its button), or
+     * its bottom right (a menu opened upwards from a button at the bottom right, such as a floating one).
+     */
+    readonly corner?: 'top-left' | 'bottom-right';
 }
 
 /**
@@ -148,7 +153,7 @@ export interface ContextMenuProps {
  * Items with `checked` are a single choice: each a menuitemradio, the current one with a check mark.
  * Items of one `group` are a group named by it, under its name and a line.
  */
-export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'current' }: ContextMenuProps): ReactNode {
+export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'current', corner = 'top-left' }: ContextMenuProps): ReactNode {
     const menu = useRef<HTMLDivElement>(null);
     const returnTo = useRef<Element | null>(null);
     const reasons = useId();
@@ -161,8 +166,10 @@ export function ContextMenu({ at, items, onClose, label = 'Actions', focus = 'cu
         const el = menu.current;
         const w = el?.offsetWidth ?? 0;
         const h = el?.offsetHeight ?? 0;
-        setPos({ x: Math.max(0, Math.min(at.x, window.innerWidth - w)), y: Math.max(0, Math.min(at.y, window.innerHeight - h)) });
-    }, [at]);
+        const x = corner === 'bottom-right' ? at.x - w : at.x;
+        const y = corner === 'bottom-right' ? at.y - h : at.y;
+        setPos({ x: Math.max(0, Math.min(x, window.innerWidth - w)), y: Math.max(0, Math.min(y, window.innerHeight - h)) });
+    }, [at, corner]);
 
     useEffect(() => {
         if (!at) return;

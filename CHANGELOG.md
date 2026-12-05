@@ -2,6 +2,15 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.45 (2026-12-05)
+
+No purple meta tone and no blue tone left in the kit, and a context menu can open upwards from its point.
+
+- The purple meta tone is used nowhere: a field's pinned line is in the muted text colour, and an avatar's offline presence dot is a neutral grey (`--cms-border-control`). A test fails on any `--cms-meta-*` in the kit's sources.
+- The blue tone is used nowhere: an informational toast is grey (its stripe `--cms-border-strong`, its glyph `--cms-text-muted`). A test fails on any `--cms-primary-*` or `--cms-info-*` in the kit's sources.
+- The demo page's state labels are in the muted text colour, not the meta tone, and the meta check reads the demo's sources too.
+- `ContextMenu` takes `corner`: `bottom-right` puts the menu's bottom right corner at `at`, so a menu opens upwards from a button at the bottom right (a floating one). The default, `top-left`, is as before.
+
 ## 0.1.0-alpha.44 (2026-12-03)
 
 A list row's time in the muted text colour.
