@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ContextMenu, List, offerFor, type MenuItem } from '../src';
 import css from '../src/kit.css?raw';
 
@@ -43,6 +43,9 @@ describe('List', () => {
 });
 
 describe('ContextMenu', () => {
+    // A size spy is put back even when an expectation fails, so no later test measures a made-up menu.
+    afterEach(() => vi.restoreAllMocks());
+
     const items = (onSelect = vi.fn()): MenuItem[] => [
         { id: 'open', label: 'Open', offer: offerFor('allowed', { elevates: false }), onSelect },
         { id: 'share', label: 'Share', offer: offerFor('elevate', { elevates: true }), onSelect },
@@ -66,8 +69,8 @@ describe('ContextMenu', () => {
     });
 
     it('opens with its top left at the point, or with its bottom right there (upwards from a floating button), inside the viewport', () => {
-        const spy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
-        const spyH = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(96);
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(96);
         // A menu 160 x 96 px.
         const place = () => {
             const menu = screen.getByRole('menu');
@@ -80,8 +83,6 @@ describe('ContextMenu', () => {
         // Near the top left, upwards still stays inside the viewport.
         rerender(<ContextMenu at={{ x: 50, y: 40 }} corner="bottom-right" items={items()} onClose={() => undefined} />);
         expect(place()).toEqual({ left: '0px', top: '0px' });
-        spy.mockRestore();
-        spyH.mockRestore();
     });
 
     it('a refused item does nothing; a chosen one closes the menu', async () => {
