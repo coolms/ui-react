@@ -691,8 +691,14 @@
 .cms-signin-form__input { height: 44px; margin-bottom: 12px; padding: 0 var(--cms-space-4); border: 1px solid var(--cms-border-input); border-radius: var(--cms-radius-field); background: var(--cms-input-bg); color: var(--cms-text); font: inherit; font-size: var(--cms-font-size-body-lg); }
 .cms-signin-form__input:focus { outline: 2px solid var(--cms-focus-ring); outline-offset: 1px; }
 .cms-signin-form__password { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
-.cms-signin-form__password .cms-signin-form__input { flex: 1; margin-bottom: 0; padding-right: 64px; }
-.cms-signin-form__show { position: absolute; top: 50%; line-height: 1; right: var(--cms-space-3); transform: translateY(-50%); border: 0; border-radius: var(--cms-radius-control); background: transparent; color: var(--cms-text-body); font: inherit; cursor: pointer; }
+.cms-signin-form__password .cms-signin-form__input { flex: 1; margin-bottom: 0; padding-inline-end: calc(var(--cms-control-height-md) + 2px); }
+/* The password field's eye, as a password field's reveal button: as wide as the field is high, filling its height. */
+.cms-signin-form__show {
+    position: absolute; inset-block: 1px; inset-inline-end: 1px; width: var(--cms-control-height-md);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: var(--cms-radius-control); background: transparent; color: var(--cms-text-muted); cursor: pointer;
+}
+.cms-signin-form__show:hover { color: var(--cms-text); }
 .cms-signin-form__forgot { align-self: flex-end; color: var(--cms-text); }
 .cms-signin-form__error { margin: 0; color: var(--cms-danger-text); }
 .cms-signin-form__submit { justify-content: center; height: 48px; margin-top: var(--cms-space-4); font-size: var(--cms-font-size-body-lg); }
@@ -772,7 +778,6 @@
     .cms-icon-button, .cms-filter-menu { min-width: var(--cms-touch-target-min); min-height: var(--cms-touch-target-min); }
     .cms-search { height: var(--cms-touch-target-min); }
     .cms-search__input { align-self: stretch; }
-    .cms-signin-form__show { display: inline-flex; align-items: center; justify-content: center; min-width: var(--cms-touch-target-min); min-height: var(--cms-touch-target-min); right: 0; }
     .cms-signin-form__forgot { display: inline-flex; align-items: center; min-height: var(--cms-touch-target-min); }
     .cms-call-bar { flex-wrap: wrap; }
     .cms-call-bar__icon { width: var(--cms-touch-target-min); height: var(--cms-touch-target-min); }

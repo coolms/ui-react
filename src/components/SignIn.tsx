@@ -60,6 +60,7 @@ export interface SignInLabels {
     readonly identifier: string;
     readonly identifierPlaceholder: string;
     readonly password: string;
+    /** The password's show button, by what a press does next: show it, then hide it again. */
     readonly show: string;
     readonly hide: string;
     readonly forgot: string;
@@ -73,8 +74,8 @@ export const SIGN_IN_LABELS: SignInLabels = {
     identifier: 'Email or username',
     identifierPlaceholder: 'name@example.com',
     password: 'Password',
-    show: 'Show',
-    hide: 'Hide',
+    show: 'Show password',
+    hide: 'Hide password',
     forgot: 'Forgot password?',
     submit: 'Sign in',
     newHere: 'New here?',
@@ -118,8 +119,16 @@ export function SignInForm({ server, onSubmit, forgotHref, createHref, error, bu
                     onChange={e => setPassword(e.target.value)}
                     required
                 />
-                <button type="button" className="cms-signin-form__show" aria-pressed={shown} onClick={() => setShown(s => !s)}>
-                    {shown ? l.hide : l.show}
+                {/* The same eye as a password field's: named by what a press does next, so a plain button, not a toggle. */}
+                <button
+                    type="button"
+                    className="cms-signin-form__show"
+                    aria-controls={`${id}-password`}
+                    aria-label={shown ? l.hide : l.show}
+                    title={shown ? l.hide : l.show}
+                    onClick={() => setShown(s => !s)}
+                >
+                    <Icon name={shown ? 'eye-off' : 'eye'} size={18} />
                 </button>
             </span>
             {forgotHref ? <a className="cms-signin-form__forgot" href={forgotHref}>{l.forgot}</a> : null}

@@ -65,6 +65,20 @@ describe('a field\'s frame', () => {
         for (const body of onFrame) expect(body).not.toMatch(/(^|;)\s*(height|border|padding|background)\s*:/);
     });
 
+    it('the sign-in form\'s password has the eye a password field has: named by what a press does next', async () => {
+        render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
+        const password = screen.getByLabelText('Password');
+        const eye = screen.getByRole('button', { name: 'Show password' });
+        expect(eye).not.toHaveAttribute('aria-pressed');
+        expect(eye).toHaveAttribute('aria-controls', password.id);
+        expect(password).toHaveAttribute('type', 'password');
+        await userEvent.click(eye);
+        expect(password).toHaveAttribute('type', 'text');
+        expect(screen.getByRole('button', { name: 'Hide password' })).toBe(eye);
+        await userEvent.click(eye);
+        expect(password).toHaveAttribute('type', 'password');
+    });
+
     it('the sign-in form\'s inputs are its own, not a field\'s frame', () => {
         render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
         for (const input of [screen.getByLabelText('Email or username'), screen.getByLabelText('Password')]) {
