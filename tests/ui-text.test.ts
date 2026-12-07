@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dashProblem, judge, textsOfTsx } from '../tools/check-ui-text.mjs';
+import { dashProblem, descriptionsOf, judge, textsOfTsx } from '../tools/check-ui-text.mjs';
 
 describe('no dash as a separator', () => {
     it('finds an em dash, a "--", a hyphen with a space beside it, and an en dash that is not a range', () => {
@@ -28,7 +28,7 @@ describe('what is read', () => {
 
     it('the kit\'s default words: each value of an exported ..._LABELS set, a template\'s values read as {}', () => {
         const texts = textsOfTsx(`export const CALL_LABELS = { hangUp: 'Hang up \u2014 now', name: (who: string) => \`Call \${who} -- now\`, max: 3 };
-            const OTHER = { a: 'not read -- here' };`);
+            const OTHER = { a: 'x' };`);
         expect(texts).toEqual(['Hang up \u2014 now', 'Call {} -- now']);
     });
 
@@ -37,6 +37,38 @@ describe('what is read', () => {
             const gap = 'var(--cms-space-4)';
             export const A = () => <div style={{ margin: 'calc(1px - 2px)' }} title={gap}>{n - 1} {'a -- b'}</div>;`);
         expect(texts).toEqual([]);
+    });
+});
+
+describe('strings in code', () => {
+    it('a title built from pieces is read piece by piece: with +, as a template, and a separator piece alone', () => {
+        const texts = textsOfTsx(`export const A = ({ name }) => <Modal title={'Edit User \u2014 ' + name} />;
+            export const B = ({ name }) => <Modal title={\`Edit User \u2014 \${name}\`} />;
+            export const heading = (site, file) => site + ' \u2014 ' + file;`);
+        expect(texts).toEqual(['Edit User \u2014 ', 'Edit User \u2014 {}', ' \u2014 ']);
+        for (const text of texts) expect(dashProblem(text)).toBe('an em dash');
+    });
+
+    it('a string outside JSX that reads as words, in a .ts file too', () => {
+        expect(textsOfTsx(`export const EMPTY = 'No replies yet \u2014 start the discussion below.';`, 'x.ts')).toEqual(['No replies yet \u2014 start the discussion below.']);
+        expect(textsOfTsx(`const OTHER = { a: 'read too -- here' };`, 'x.ts')).toEqual(['read too -- here']);
+    });
+
+    it('never machine text, a module path, a type, a property name or a log line', () => {
+        const texts = textsOfTsx(`import x from './a b';
+            type Kind = 'one two';
+            const style = { margin: 'calc(1px - 2px)', gap: 'var(--cms-space-4)' };
+            const map = { 'two words': 1 };
+            console.warn('this -- is a log line');
+            const key = 'mail.thread.empty';`, 'x.ts');
+        expect(texts).toEqual([]);
+    });
+});
+
+describe('the package description', () => {
+    it("package.json's description is read; none when it has none", () => {
+        expect(descriptionsOf({ description: 'The kit \u2014 for React' })).toEqual(['The kit \u2014 for React']);
+        expect(descriptionsOf({ name: 'x' })).toEqual([]);
     });
 });
 
