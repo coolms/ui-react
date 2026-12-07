@@ -2,6 +2,13 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.48 (2026-12-07)
+
+The sign-in form's password has the eye a password field has, and a pointer press on either eye leaves the typing in its field.
+
+- `SignInForm`: the show button is the same eye as `TextField`'s reveal, an `eye` or `eye-off` icon named by what a press does next ("Show password", "Hide password" by default), with `aria-controls` and no `aria-pressed`. It is drawn as the field's eye is: as tall as the field, muted ink, its focus ring inside it.
+- `TextField` and `SignInForm`: a pointer press on the eye takes no focus; the field the eye controls has it after, with the caret at the end, even when another field had it before. A key press on the eye keeps the focus on the eye.
+
 ## 0.1.0-alpha.47 (2026-12-06)
 
 A phone toast sits above a floating primary as well as the section bar.
