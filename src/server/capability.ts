@@ -1,12 +1,12 @@
 /**
  * What a declared action comes to for this caller on this subject, as the server answered it in the subject's
  * capabilities map (contract: server state `capability`, reactions R3 and R4). An action is offered from that answer
- * only -- never computed from mode bits, owner, membership or role.
+ * only - never computed from mode bits, owner, membership or role.
  *
  *   allowed  offered
  *   elevate  offered locked by a client that elevates; not offered by one that never does
  *   denied   not offered, or offered disabled with the server's refusal when the client shows why
- *   anything else -- a state this client does not know -- is denied, and said (R4)
+ *   anything else - a state this client does not know - is denied, and said (R4)
  */
 export type Capability = 'allowed' | 'elevate' | 'denied';
 

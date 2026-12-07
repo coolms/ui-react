@@ -40,7 +40,7 @@ export function cx(...names: ReadonlyArray<string | false | null | undefined>): 
     return names.filter(Boolean).join(' ');
 }
 
-/** The kit's few glyphs, inline: no icon font, no dependency. Decorative -- the text beside them carries the meaning. */
+/** The kit's few glyphs, inline: no icon font, no dependency. Decorative - the text beside them carries the meaning. */
 export function Glyph({ name }: { name: 'lock' | 'spinner' | 'back' | 'close' | 'warning' | 'check' | 'info' }): ReactNode {
     const common = { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true, focusable: false } as const;
     switch (name) {

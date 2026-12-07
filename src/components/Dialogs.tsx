@@ -121,8 +121,8 @@ export interface ConfirmDialogProps {
     readonly title: ReactNode;
     readonly message?: ReactNode;
     /**
-     * default: a question; danger: the action destroys or cannot be undone -- its button is the danger one;
-     * discard-changes: leaving loses unsaved work -- "Discard changes" against "Keep editing".
+     * default: a question; danger: the action destroys or cannot be undone - its button is the danger one;
+     * discard-changes: leaving loses unsaved work - "Discard changes" against "Keep editing".
      */
     readonly kind?: 'default' | 'danger' | 'discard-changes';
     /** The confirming button names the outcome ("Delete 3 messages"), never "OK". */

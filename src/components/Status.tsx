@@ -79,7 +79,7 @@ export function EmptyState({ title, hint, action, icon }: EmptyStateProps): Reac
 }
 
 export interface ErrorBannerProps {
-    /** Why the read failed, in the person's words -- the server's own words when it gave them. */
+    /** Why the read failed, in the person's words - the server's own words when it gave them. */
     readonly message: ReactNode;
     /** Offered only when trying again can help (a timeout, a network failure), never for a refusal. */
     readonly onRetry?: () => void;

@@ -94,24 +94,28 @@ interface RowAction {
     readonly run: () => void;
 }
 
-/** How row 1 has given way, step by step (contract `section-header`, width). */
+/**
+ * How row 1 has given way, in the order the contract `section-header` gives way at a narrowing width: the description
+ * goes, then the elsewhere line, then actions lose their labels, the primary last, then actions go under "...", the
+ * primary last; then the title is cut to its floor, and last the chips are cut.
+ */
 interface Layout {
-    /** Step 1. */
+    /** The description is hidden. */
     readonly descriptionHidden: boolean;
-    /** Step 2. */
+    /** The elsewhere line is hidden. */
     readonly elsewhereHidden: boolean;
-    /** Step 7, once the actions have given way: the title may be cut to its floor, in px (64, or all of it if shorter). */
+    /** Once the actions have given way: the title may be cut to its floor, in px (64, or all of it if shorter). */
     readonly titleCut: boolean;
     readonly titleFloor: number;
-    /** Step 3. */
+    /** The actions drawn as icons alone. */
     readonly bare: ReadonlySet<string>;
-    /** Step 4. */
+    /** The primary drawn as its icon alone. */
     readonly primaryBare: boolean;
-    /** Step 5. */
+    /** The actions moved under "...". */
     readonly hidden: ReadonlySet<string>;
-    /** Step 6. */
+    /** The primary moved under "...". */
     readonly primaryHidden: boolean;
-    /** Step 8. */
+    /** The chips are cut. */
     readonly chipsCut: boolean;
 }
 const NONE: ReadonlySet<string> = new Set();

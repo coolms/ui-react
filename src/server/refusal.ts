@@ -1,6 +1,6 @@
 /**
  * Whether an action is allowed NOW is the action's own response (contract: server state `action-now`, reaction R2):
- * a 403 stamped X-Elevation-Required asks for elevation -- a client that never elevates says it cannot do that here --
+ * a 403 stamped X-Elevation-Required asks for elevation - a client that never elevates says it cannot do that here -
  * and any other 403 is a refusal, quoted as the server gave it. A flag read earlier never stands in for it.
  */
 export type Refusal =

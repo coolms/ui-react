@@ -1,6 +1,6 @@
 /**
  * A write that named the version it read (If-Match) and answered 412 changed nothing (contract: server state
- * `versioned-write`, reaction R5): say so and offer to read again -- never resend the write over what changed.
+ * `versioned-write`, reaction R5): say so and offer to read again - never resend the write over what changed.
  */
 export interface Conflict {
     readonly conflict: boolean;

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * State that expires is re-read, not remembered (contract: reaction R1; server states `node-rwx`, `elevation`,
  * `space-writable`, `consent`, `navi-offered`). A component reads it with useReread: it is read once, and read again on
- * every event that can have changed it -- the window getting focus back after being away, and any `rereadAll()` the app
+ * every event that can have changed it - the window getting focus back after being away, and any `rereadAll()` the app
  * raises after an elevation was granted or ended, or a refusal came back. The copy held between reads is only the last
  * answer, never a decision of its own.
  */
