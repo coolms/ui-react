@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { cx, Glyph } from './internal.js';
+import { cx, Glyph, useRevealFocus } from './internal.js';
 import { Icon } from './Icon.js';
 
 interface FieldFrame {
@@ -137,12 +137,14 @@ const DATED: ReadonlySet<TextFieldType> = new Set(['date', 'time', 'datetime-loc
 export function TextField({ label, help, error, disabled, readOnly, pinned, value, onChange, placeholder, type = 'text', name, locale, min, max, step, minLength, maxLength, required, autoComplete, reveal }: TextFieldProps): ReactNode {
     const id = useId();
     const [revealed, setRevealed] = useState(false);
+    const eye = useRevealFocus(revealed);
     const fixed = readOnly === true || pinned != null;
     const shownAsText = fixed && DATED.has(type);
     const decimal = type === 'number' && (step === 'any' || (typeof step === 'number' && !Number.isInteger(step)));
     const revealable = type === 'password' && reveal !== undefined && !fixed;
     const input = (
             <input
+                ref={eye.field}
                 id={id}
                 name={name}
                 type={shownAsText || (revealable && revealed) ? 'text' : type}
@@ -179,7 +181,8 @@ export function TextField({ label, help, error, disabled, readOnly, pinned, valu
                         aria-label={revealed ? reveal.hide : reveal.show}
                         title={revealed ? reveal.hide : reveal.show}
                         disabled={disabled}
-                        onClick={() => setRevealed((was) => !was)}
+                        onMouseDown={eye.onMouseDown}
+                        onClick={(event) => { eye.pressed(event); setRevealed((was) => !was); }}
                     >
                         <Icon name={revealed ? 'eye-off' : 'eye'} size={18} />
                     </button>

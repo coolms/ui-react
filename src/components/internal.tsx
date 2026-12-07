@@ -1,4 +1,29 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from 'react';
+
+/**
+ * A password eye's focus: a pointer press leaves the typing in its field (the press takes no focus, and the field has
+ * it after, the caret at the end); a key press on the eye keeps the focus on the eye. `revealed` is the eye's state;
+ * `field` goes on the input, `onMouseDown` and `pressed` on the eye (`pressed` from its click handler).
+ */
+export function useRevealFocus(revealed: boolean): { field: RefObject<HTMLInputElement | null>; onMouseDown: (event: MouseEvent) => void; pressed: (event: MouseEvent) => void } {
+    const field = useRef<HTMLInputElement | null>(null);
+    const refocus = useRef(false);
+    useLayoutEffect(() => {
+        if (!refocus.current) return;
+        refocus.current = false;
+        const input = field.current;
+        if (input === null) return;
+        input.focus();
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+    }, [revealed]);
+    return {
+        field,
+        onMouseDown: (event) => event.preventDefault(),
+        // A click a key made has no pointer count (detail 0).
+        pressed: (event) => { if (event.detail > 0) refocus.current = true; },
+    };
+}
 
 /** A component's words: the app's where it gives them, the default where it does not, a word given as undefined included. */
 export function withDefaults<T extends object>(defaults: T, given: Partial<T> | undefined): T {

@@ -79,6 +79,17 @@ describe('a field\'s frame', () => {
         expect(password).toHaveAttribute('type', 'password');
     });
 
+    it('the sign-in form\'s eye, pressed by a pointer, leaves the typing in the password at its end', async () => {
+        render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
+        const password = screen.getByLabelText('Password');
+        await userEvent.type(password, 'mail');
+        (password as HTMLInputElement).setSelectionRange(0, 0);
+        await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+        expect(password).toHaveFocus();
+        await userEvent.keyboard(' secret');
+        expect(password).toHaveValue('mail secret');
+    });
+
     it('the sign-in form\'s inputs are its own, not a field\'s frame', () => {
         render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
         for (const input of [screen.getByLabelText('Email or username'), screen.getByLabelText('Password')]) {
@@ -226,6 +237,51 @@ describe('TextField: a password shown and hidden again', () => {
         expect(screen.queryByRole('button', { name: 'Show password' })).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
         expect(field).toHaveAttribute('type', 'password');
+    });
+
+    it('a pointer press on the eye leaves the typing in the field: the focus stays there and more typing lands at the end', async () => {
+        render(<Controlled />);
+        const field = screen.getByLabelText('Password');
+        await userEvent.type(field, 'mail');
+        (field as HTMLInputElement).setSelectionRange(1, 1);
+        await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+        expect(field).toHaveFocus();
+        await userEvent.keyboard(' secret');
+        expect(field).toHaveValue('mail secret');
+        await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+        expect(field).toHaveFocus();
+        await userEvent.keyboard('!');
+        expect(field).toHaveValue('mail secret!');
+    });
+
+    it('the eye of New password, pressed while Current password has the focus, sends the typing to New password', async () => {
+        const Two = () => {
+            const [current, setCurrent] = useState('old one');
+            const [fresh, setFresh] = useState('new');
+            const words = { show: 'Show password', hide: 'Hide password' };
+            return <><TextField label="Current password" type="password" value={current} onChange={setCurrent} reveal={words} /><TextField label="New password" type="password" value={fresh} onChange={setFresh} reveal={words} /></>;
+        };
+        render(<Two />);
+        const current = screen.getByLabelText('Current password');
+        const fresh = screen.getByLabelText('New password');
+        current.focus();
+        await userEvent.click(screen.getAllByRole('button', { name: 'Show password' })[1]!);
+        expect(fresh).toHaveAttribute('type', 'text');
+        expect(fresh).toHaveFocus();
+        await userEvent.keyboard(' pass');
+        expect(fresh).toHaveValue('new pass');
+        expect(current).toHaveValue('old one');
+    });
+
+    it('the eye pressed from the keyboard keeps the focus on the eye', async () => {
+        render(<Controlled />);
+        await userEvent.type(screen.getByLabelText('Password'), 'mail');
+        await userEvent.tab();
+        const eye = screen.getByRole('button', { name: 'Show password' });
+        expect(eye).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+        expect(screen.getByRole('button', { name: 'Hide password' })).toHaveFocus();
     });
 
     it('no eye without its names, on a field not a password, or on one that cannot be changed', () => {

@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon.js';
-import { withDefaults } from './internal.js';
+import { useRevealFocus, withDefaults } from './internal.js';
 
 export interface SignInFeature {
     readonly icon: IconName;
@@ -89,6 +89,7 @@ export function SignInForm({ server, onSubmit, forgotHref, createHref, error, bu
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [shown, setShown] = useState(false);
+    const eye = useRevealFocus(shown);
     const submit = (e: FormEvent) => {
         e.preventDefault();
         onSubmit(identifier, password);
@@ -111,6 +112,7 @@ export function SignInForm({ server, onSubmit, forgotHref, createHref, error, bu
             <label className="cms-signin-form__label" htmlFor={`${id}-password`}>{l.password}</label>
             <span className="cms-signin-form__password">
                 <input
+                    ref={eye.field}
                     id={`${id}-password`}
                     className="cms-signin-form__input"
                     type={shown ? 'text' : 'password'}
@@ -126,7 +128,8 @@ export function SignInForm({ server, onSubmit, forgotHref, createHref, error, bu
                     aria-controls={`${id}-password`}
                     aria-label={shown ? l.hide : l.show}
                     title={shown ? l.hide : l.show}
-                    onClick={() => setShown(s => !s)}
+                    onMouseDown={eye.onMouseDown}
+                    onClick={(event) => { eye.pressed(event); setShown(s => !s); }}
                 >
                     <Icon name={shown ? 'eye-off' : 'eye'} size={18} />
                 </button>
