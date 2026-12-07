@@ -13,7 +13,8 @@
 // `calc(1px - 2px)` cannot trip it.
 //
 // Rule, per text: an em dash anywhere; "--" anywhere; a hyphen with a space on either side; an en dash unless both its
-// neighbours are not spaces (a range: 1–5, Mon–Fri). A text says it with two short sentences, a comma or a colon.
+// neighbours are not spaces (a range such as 1-5 or Mon-Fri, written with an en dash in the text it judges). A text
+// says it with two short sentences, a comma or a colon.
 //
 // Grandfathered: tools/check-ui-text.baseline.json, a sorted JSON array of "path<TAB>text" (path relative to the repo),
 // written with --write-baseline. It may only shrink: a breaking text not on it is FOUND; an entry whose text no longer

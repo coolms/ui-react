@@ -8,7 +8,7 @@
 //
 //   node tools/check-types-resolution.mjs        after `npm run build`
 //
-// Exit: 0 CLEAR; 1 FOUND -- tsc reports an error, or an export is `any`; 2 UNEVALUABLE -- no build,
+// Exit: 0 CLEAR; 1 FOUND - tsc reports an error, or an export is `any`; 2 UNEVALUABLE - no build,
 // or tsc could not be run.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';

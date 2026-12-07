@@ -1,4 +1,4 @@
-// check-package.mjs -- is the package as it would be published typed and laid out right for its consumers?
+// check-package.mjs - is the package as it would be published typed and laid out right for its consumers?
 //
 // Packs the built package (no scripts: the build is already there) and reads the tarball with two outside checkers:
 // Are The Types Wrong (`attw`), which resolves every export under each TypeScript module resolution and reports one

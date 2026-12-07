@@ -1,4 +1,4 @@
-// check-built.mjs -- does the BUILT package load, and export what the kit declares?
+// check-built.mjs - does the BUILT package load, and export what the kit declares?
 //
 // The tests and the typecheck read src/. What a consumer installs is dist/, and only this reads it: it imports
 // dist/index.js as an application would, and fails on every component kit.contract.json names that the built module

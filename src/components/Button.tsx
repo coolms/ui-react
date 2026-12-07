@@ -23,7 +23,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 /**
  * An action (contract component `button`: default, primary, danger, disabled, busy, locked, quiet). A busy button is not
  * disabled to assistive technology's eyes alone: `aria-busy` says why it does nothing now. A locked one stays
- * pressable -- the press is how the person asks for elevation -- and names why it is locked.
+ * pressable - the press is how the person asks for elevation - and names why it is locked.
  */
 export function Button({
     variant = 'secondary',

@@ -1,4 +1,4 @@
-// tokens-lock.mjs -- are the files this kit copies from coolms/design-tokens (the token file, the UI contract and its
+// tokens-lock.mjs - are the files this kit copies from coolms/design-tokens (the token file, the UI contract and its
 // checker) the ones design-tokens.lock.json names?
 //
 // The kit copies these files at a tag (no build-time fetch); the lock names the tag, the commit and each

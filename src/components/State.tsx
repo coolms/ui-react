@@ -54,8 +54,8 @@ function Spinner(): ReactNode {
 /**
  * One component for every state instead of content (contract component `state`: loading, empty, error, denied, page,
  * block, inline, with-action, delayed). It shows the caller's title and description as given and adds no words of
- * its own beyond its action's label. Every kind is a polite status; loading shows nothing at all -- neither spinner
- * nor title -- until the state delay has passed, then both together, while its title is in the live region from the
+ * its own beyond its action's label. Every kind is a polite status; loading shows nothing at all - neither spinner
+ * nor title - until the state delay has passed, then both together, while its title is in the live region from the
  * start, visually hidden.
  */
 export function State({ kind, title, description, action, placement = 'page', icon }: StateProps): ReactNode {
