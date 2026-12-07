@@ -79,11 +79,24 @@ describe('a field\'s frame', () => {
         expect(password).toHaveAttribute('type', 'password');
     });
 
-    it('the sign-in form\'s eye, pressed by a pointer, leaves the typing in the password at its end', async () => {
+    it('the sign-in form\'s eye, pressed by a pointer, leaves the typing in the password where the caret was', async () => {
         render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
-        const password = screen.getByLabelText('Password');
+        const password = screen.getByLabelText('Password') as HTMLInputElement;
         await userEvent.type(password, 'mail');
-        (password as HTMLInputElement).setSelectionRange(0, 0);
+        password.setSelectionRange(0, 0);
+        await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+        expect(password).toHaveFocus();
+        await userEvent.keyboard('my ');
+        expect(password).toHaveValue('my mail');
+    });
+
+    it('the sign-in form\'s eye, pressed while another field has the focus, sends the typing to the end of the password', async () => {
+        render(<SignInForm server="demo.example.test" onSubmit={() => undefined} />);
+        const password = screen.getByLabelText('Password') as HTMLInputElement;
+        await userEvent.type(password, 'mail');
+        password.setSelectionRange(0, 0);
+        const other = screen.getAllByRole('textbox')[0]!;
+        other.focus();
         await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
         expect(password).toHaveFocus();
         await userEvent.keyboard(' secret');
@@ -239,19 +252,41 @@ describe('TextField: a password shown and hidden again', () => {
         expect(field).toHaveAttribute('type', 'password');
     });
 
-    it('a pointer press on the eye leaves the typing in the field: the focus stays there and more typing lands at the end', async () => {
+    it('a pointer press on the eye leaves the typing in the field: the focus stays there and the caret where it was', async () => {
         render(<Controlled />);
-        const field = screen.getByLabelText('Password');
+        const field = screen.getByLabelText('Password') as HTMLInputElement;
         await userEvent.type(field, 'mail');
-        (field as HTMLInputElement).setSelectionRange(1, 1);
+        field.setSelectionRange(1, 1);
         await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
         expect(field).toHaveFocus();
-        await userEvent.keyboard(' secret');
-        expect(field).toHaveValue('mail secret');
+        expect([field.selectionStart, field.selectionEnd]).toEqual([1, 1]);
+        await userEvent.keyboard('-');
+        expect(field).toHaveValue('m-ail');
         await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
         expect(field).toHaveFocus();
         await userEvent.keyboard('!');
-        expect(field).toHaveValue('mail secret!');
+        expect(field).toHaveValue('m-!ail');
+    });
+
+    it('a pointer press on the eye keeps a selection in the field, its direction included', async () => {
+        render(<Controlled />);
+        const field = screen.getByLabelText('Password') as HTMLInputElement;
+        await userEvent.type(field, 'mail secret');
+        field.setSelectionRange(5, 11, 'backward');
+        await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+        expect(field).toHaveFocus();
+        expect([field.selectionStart, field.selectionEnd, field.selectionDirection]).toEqual([5, 11, 'backward']);
+    });
+
+    it('a pointer press on the eye of a field without the focus puts the caret at its end', async () => {
+        render(<><input aria-label="Elsewhere" /><Controlled /></>);
+        const field = screen.getByLabelText('Password') as HTMLInputElement;
+        await userEvent.type(field, 'mail');
+        field.setSelectionRange(1, 1);
+        screen.getByLabelText('Elsewhere').focus();
+        await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+        expect(field).toHaveFocus();
+        expect([field.selectionStart, field.selectionEnd]).toEqual([4, 4]);
     });
 
     it('the eye of New password, pressed while Current password has the focus, sends the typing to New password', async () => {
