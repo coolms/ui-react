@@ -2,6 +2,13 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.49 (2026-12-08)
+
+A pointer press on a password eye keeps the caret and the selection where they were when the field had the focus.
+
+- `TextField` and `SignInForm`: when the field already had the focus, a pointer press on its eye gives back the field's selection (start, end and direction) after the field is shown or hidden. When the focus was elsewhere, the field takes it with the caret at the end, as before. A key press on the eye keeps the focus on the eye.
+- The text check reads every visible string in code, composed ones included, and the package description; comments and docs are ASCII and say what the code does.
+
 ## 0.1.0-alpha.48 (2026-12-07)
 
 The sign-in form's password has the eye a password field has, and a pointer press on either eye leaves the typing in its field.
