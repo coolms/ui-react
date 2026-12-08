@@ -4,7 +4,7 @@ import { FileTile, extensionLabel } from '../src';
 import icons from '../src/components/icons.json';
 
 const pathsOf = (name: keyof typeof icons.icons): string[] =>
-    icons.icons[name].parts.flatMap((part) => ('d' in part ? [part.d] : []));
+    (icons.icons[name].parts as readonly { readonly d?: string }[]).flatMap((part) => (part.d === undefined ? [] : [part.d]));
 
 const drawn = (container: HTMLElement): string[] => [...container.querySelectorAll('svg path')].map((p) => p.getAttribute('d') ?? '');
 
