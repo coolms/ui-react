@@ -10,7 +10,9 @@ export type IconName =
     | 'inbox' | 'archive' | 'trash' | 'paperclip' | 'mic' | 'speaker' | 'user-plus' | 'phone-off' | 'video' | 'info'
     | 'chevron-down' | 'chevron-left' | 'plus' | 'folder' | 'check' | 'server' | 'reply' | 'more'
     | 'download' | 'print' | 'open-separately' | 'important' | 'forward' | 'refresh' | 'file-code' | 'mail-open' | 'copy' | 'user'
-    | 'folder-plus' | 'folder-x' | 'user-check' | 'user-x' | 'upload' | 'users' | 'settings' | 'hash' | 'funnel' | 'eye' | 'eye-off';
+    | 'folder-plus' | 'folder-x' | 'user-check' | 'user-x' | 'upload' | 'users' | 'settings' | 'hash' | 'funnel' | 'eye' | 'eye-off'
+    | 'file-blank' | 'file-pdf' | 'file-image' | 'file-archive' | 'file-audio' | 'file-video' | 'file-spreadsheet'
+    | 'file-presentation' | 'file-word' | 'file-email' | 'file-template';
 
 /** One part of an icon's drawing, in SVG terms: its element and its attributes. */
 interface IconPart {
@@ -67,6 +69,19 @@ export const BOOTSTRAP_ICONS = (icons as unknown as { readonly bootstrap: Readon
 /** The kit's icon for a server's (Bootstrap Icons) name; null for a name the table does not hold. */
 export function iconForName(name: string): IconName | null {
     return Object.prototype.hasOwnProperty.call(BOOTSTRAP_ICONS, name) ? BOOTSTRAP_ICONS[name]! : null;
+}
+
+/**
+ * The file-kind table's icon ids (the server's semantic `icon` of each kind: `file-pdf`, `file-image`, ...) to the kit's
+ * own: the one table that turns a file's kind into what the kit draws.
+ */
+export const FILE_KIND_ICONS = Object.fromEntries(
+    Object.entries((icons as unknown as { readonly fileKinds: Readonly<Record<string, string>> }).fileKinds).filter(([id]) => id !== '$comment'),
+) as Readonly<Record<string, IconName>>;
+
+/** The kit's icon for a file kind's icon id; the blank file for an id the table does not hold. */
+export function iconForFileKind(id: string): IconName {
+    return Object.prototype.hasOwnProperty.call(FILE_KIND_ICONS, id) ? FILE_KIND_ICONS[id]! : 'file-blank';
 }
 
 declare const process: { readonly env: { readonly NODE_ENV?: string } };
