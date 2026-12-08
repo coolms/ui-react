@@ -53,6 +53,16 @@ describe('FileTile', () => {
         expect(failed).toHaveBeenCalledWith('blob:gone');
     });
 
+    it('a new preview that loads at once is shown: nothing resets it after its load', () => {
+        const { container, rerender } = render(<FileTile name="a.png" icon="file-image" preview={{ src: 'blob:one' }} previewUnavailableLabel="Preview unavailable" />);
+        fireEvent.load(container.querySelector('img')!);
+        rerender(<FileTile name="a.png" icon="file-image" preview={{ src: 'blob:two' }} previewUnavailableLabel="Preview unavailable" />);
+        fireEvent.load(container.querySelector('img')!);
+        rerender(<FileTile name="a.png" icon="file-image" preview={{ src: 'blob:two' }} previewUnavailableLabel="Preview unavailable" />);
+        expect(container.querySelector('img')).toHaveAttribute('src', 'blob:two');
+        expect(container.firstElementChild).not.toHaveClass('cms-file-tile--loading');
+    });
+
     it('a new preview after a failed one is tried again', () => {
         const { container, rerender } = render(<FileTile name="a.png" icon="file-image" preview={{ src: 'blob:gone' }} previewUnavailableLabel="Preview unavailable" />);
         fireEvent.error(container.querySelector('img')!);

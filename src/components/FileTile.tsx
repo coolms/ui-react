@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon, iconForFileKind } from './Icon.js';
 import { cx } from './internal.js';
 
@@ -35,16 +35,14 @@ export function extensionLabel(name: string): string | null {
  * A file's face: a quiet skeleton while its preview loads; the preview once it has loaded; otherwise (no preview, or
  * one that failed) the icon of the file's kind, centred on a light ground, with the extension at the foot. Never the
  * browser's broken picture and never error text: a preview that fails says "Preview unavailable" as the tile's
- * tooltip, and the host is told so it can log it.
+ * tooltip, and the host is told so it can log it. Without a preview the tile has no accessible name: the row or card
+ * it stands in names the file.
  */
 export function FileTile({ name, icon, preview = null, size = 64, previewUnavailableLabel, onPreviewError, className }: FileTileProps): ReactNode {
     const src = preview !== null && preview !== 'loading' ? preview.src : null;
     const [failed, setFailed] = useState<string | null>(null);
+    // Each remembers the address it was about, so a new address starts over with no reset to race a fast load.
     const [loaded, setLoaded] = useState<string | null>(null);
-    useEffect(() => {
-        setFailed(null);
-        setLoaded(null);
-    }, [src]);
 
     const showing = src !== null && failed !== src;
     const waiting = preview === 'loading' || (showing && loaded !== src);
