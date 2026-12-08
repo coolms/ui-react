@@ -1,5 +1,5 @@
 {
-  "$comment": "The kit's icons, the one source every host draws them from: each a 24-unit drawing in one stroke, coloured by the text around it (stroke currentColor, no fill, round caps and joins), as parts in SVG terms; and the server's icon names (Bootstrap Icons names, as the action trees write them) to the kit's own. A name the table does not hold has no icon.",
+  "$comment": "The kit's icons, the one source every host draws them from: each a 24-unit drawing in one stroke, coloured by the text around it (stroke currentColor, no fill, round caps and joins), as parts in SVG terms; and the server's icon names (Bootstrap Icons names, as the action trees write them) to the kit's own. A name the table does not hold has no icon. The file-kind table's icon ids map to the kit's own in fileKinds.",
   "viewBox": "0 0 24 24",
   "stroke": {
     "width": 1.75,
@@ -662,6 +662,225 @@
           "d": "M4 6h11l5 6-5 6H4l4-6-4-6Z"
         }
       ]
+    },
+    "file-blank": {
+      "note": "A file and nothing more: the kind of a file no other kind covers.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        }
+      ]
+    },
+    "file-pdf": {
+      "note": "The file, with a looped stroke for a PDF.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "M8.5 18.5c1.5-1 3-3.5 3.8-6 .4-1.4-.9-1.6-.9-.3 0 2 2.4 4.6 4.4 4.9 1.2.2 1.2-1.1.1-1.2-2.3-.2-5.5 1.1-7.4 2.6Z"
+        }
+      ]
+    },
+    "file-image": {
+      "note": "The file, with a hill and a sun: a picture.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "circle",
+          "cx": "9.5",
+          "cy": "13",
+          "r": "1.5"
+        },
+        {
+          "tag": "path",
+          "d": "m16 19-3.5-3.5L8 19"
+        }
+      ]
+    },
+    "file-archive": {
+      "note": "The file, with a zip down its spine and its pull.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "M10 3v1.5M10 6.5V8M10 10v1"
+        },
+        {
+          "tag": "rect",
+          "x": "8.5",
+          "y": "13",
+          "width": "3",
+          "height": "4",
+          "rx": "1"
+        }
+      ]
+    },
+    "file-audio": {
+      "note": "The file, with a note: sound.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "circle",
+          "cx": "10",
+          "cy": "17",
+          "r": "1.75"
+        },
+        {
+          "tag": "path",
+          "d": "M11.75 17v-5.5l3.25-1"
+        }
+      ]
+    },
+    "file-video": {
+      "note": "The file, with a play mark: a film.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "M10 12.5v5l4-2.5Z"
+        }
+      ]
+    },
+    "file-spreadsheet": {
+      "note": "The file, with a grid of cells.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "rect",
+          "x": "7.5",
+          "y": "12",
+          "width": "9",
+          "height": "7",
+          "rx": "1"
+        },
+        {
+          "tag": "path",
+          "d": "M7.5 15.5h9M12 12v7"
+        }
+      ]
+    },
+    "file-presentation": {
+      "note": "The file, with a chart's bars: slides.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "M8 18.5v-3M12 18.5v-6M16 18.5v-4.5"
+        }
+      ]
+    },
+    "file-word": {
+      "note": "The file, with a W: a word-processor document.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "m8 12.5 1.6 6 2.4-4.5 2.4 4.5 1.6-6"
+        }
+      ]
+    },
+    "file-email": {
+      "note": "The file, with an envelope: a saved message.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "rect",
+          "x": "7",
+          "y": "11.5",
+          "width": "10",
+          "height": "6.5",
+          "rx": "1"
+        },
+        {
+          "tag": "path",
+          "d": "m7 12.5 5 3 5-3"
+        }
+      ]
+    },
+    "file-template": {
+      "note": "The file, with braces: a template whose fields are filled in.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+        },
+        {
+          "tag": "path",
+          "d": "M14 3v6h6"
+        },
+        {
+          "tag": "path",
+          "d": "M10 12c-1 0-1.5.5-1.5 1.5v.5c0 .8-.5 1.5-1.5 1.5 1 0 1.5.7 1.5 1.5v.5c0 1 .5 1.5 1.5 1.5M14 12c1 0 1.5.5 1.5 1.5v.5c0 .8.5 1.5 1.5 1.5-1 0-1.5.7-1.5 1.5v.5c0 1-.5 1.5-1.5 1.5"
+        }
+      ]
     }
   },
   "bootstrap": {
@@ -710,5 +929,23 @@
     "eye-slash": "eye-off",
     "inbox": "inbox",
     "bell": "bell"
+  },
+  "fileKinds": {
+    "$comment": "The server's file-kind icon ids (the file-kind table's semantic `icon`) to the kit's own. An id not here draws the blank file.",
+    "file": "file-blank",
+    "file-pdf": "file-pdf",
+    "file-image": "file-image",
+    "file-archive": "file-archive",
+    "file-audio": "file-audio",
+    "file-video": "file-video",
+    "file-spreadsheet": "file-spreadsheet",
+    "file-sheet": "file-spreadsheet",
+    "file-presentation": "file-presentation",
+    "file-word": "file-word",
+    "file-document": "file",
+    "file-text": "file",
+    "file-code": "file-code",
+    "file-email": "file-email",
+    "file-template": "file-template"
   }
 }
