@@ -129,7 +129,7 @@ export interface MenuItem {
 export interface ContextMenuProps {
     /** Where it opens; null = closed. */
     readonly at: { readonly x: number; readonly y: number } | null;
-    /** Exactly the action bar's items for the selection -- the page passes the same list to both. */
+    /** Exactly the action bar's items for the selection - the page passes the same list to both. */
     readonly items: readonly MenuItem[];
     readonly onClose: () => void;
     readonly label?: string;

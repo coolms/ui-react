@@ -1,4 +1,4 @@
-// check-layout.mjs -- does every demo screen fit its width?
+// check-layout.mjs - does every demo screen fit its width?
 //
 // Serves the built demo (demo/dist) on a free local port and opens each screen of demo/workspace.html in headless
 // Chrome at each width of the layout: 1440 (desktop), 1024 and 768 (tablet), 390 (phone), in light and dark. The
@@ -21,7 +21,7 @@
 // --pointer=fine reads every width with a mouse: a row of actions keeps its desktop-size buttons, and one at touch size is FOUND.
 //
 // The browser: $CHROME, else the first of google-chrome, google-chrome-stable, chromium, chromium-browser on the PATH,
-// else Chrome on Windows from WSL. No browser, or no answer from it, is UNEVALUABLE -- never a pass.
+// else Chrome on Windows from WSL. No browser, or no answer from it, is UNEVALUABLE - never a pass.
 // Exit 0 CLEAR, 1 FOUND, 2 UNEVALUABLE. Run `npm run demo:build` first.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

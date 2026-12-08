@@ -154,7 +154,7 @@ describe('SectionHeader', () => {
     });
 
     it('a drawn reason centres on its action when the row has room, and moves only as far as the row\'s edge', () => {
-        // Row 520 wide, tip 200 wide: centred under an action at 300; pushed in at either end.
+        // A 520-wide row and a 200-wide tip: centred under an action at 300; pushed in at either end.
         expect(reasonLeft(300, 520, 200)).toBe(200);
         expect(reasonLeft(480, 520, 200)).toBe(320);
         expect(reasonLeft(40, 520, 200)).toBe(0);

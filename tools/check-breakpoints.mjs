@@ -1,4 +1,4 @@
-// check-breakpoints.mjs -- are the widths in the kit's media queries the layout's tokens?
+// check-breakpoints.mjs - are the widths in the kit's media queries the layout's tokens?
 //
 // A custom property cannot be read in a media query, so src/kit.css writes the breakpoints as numbers. This reads
 // --cms-breakpoint-tablet and --cms-breakpoint-desktop from the token file and every width in the stylesheet's media

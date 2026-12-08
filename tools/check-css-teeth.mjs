@@ -1,4 +1,4 @@
-// check-css-teeth.mjs -- does the token stylesheet check still fail what it must?
+// check-css-teeth.mjs - does the token stylesheet check still fail what it must?
 //
 // tools/check-css.mjs (copied from coolms/design-tokens, pinned by the lock) passes the kit's token file. A check that
 // passes everything passes that too, so this runs it on tests/fixtures/broken-tokens.css, a `//` header in front of

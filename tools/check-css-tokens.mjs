@@ -1,4 +1,4 @@
-// check-css-tokens.mjs -- does the kit's stylesheet use only tokens the token file defines?
+// check-css-tokens.mjs - does the kit's stylesheet use only tokens the token file defines?
 //
 // A var(--cms-name) the token file never defines is not an error anywhere: the browser falls back to the property's
 // initial value and the component quietly loses its colour. This lists every --cms-* the stylesheet reads and fails

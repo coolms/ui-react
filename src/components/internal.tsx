@@ -2,24 +2,39 @@ import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type RefObjec
 
 /**
  * A password eye's focus: a pointer press leaves the typing in its field (the press takes no focus, and the field has
- * it after, the caret at the end); a key press on the eye keeps the focus on the eye. `revealed` is the eye's state;
- * `field` goes on the input, `onMouseDown` and `pressed` on the eye (`pressed` from its click handler).
+ * it after). When the field had the focus before the press, its caret and selection stay where they were; when the
+ * focus was elsewhere, the caret goes to the end. A key press on the eye keeps the focus on the eye. `revealed` is the
+ * eye's state; `field` goes on the input, `onMouseDown` and `pressed` on the eye (`pressed` from its click handler).
  */
 export function useRevealFocus(revealed: boolean): { field: RefObject<HTMLInputElement | null>; onMouseDown: (event: MouseEvent) => void; pressed: (event: MouseEvent) => void } {
     const field = useRef<HTMLInputElement | null>(null);
     const refocus = useRef(false);
+    // The field's selection when the press began, or null when the field did not have the focus.
+    const kept = useRef<{ start: number; end: number; direction: 'forward' | 'backward' | 'none' } | null>(null);
     useLayoutEffect(() => {
         if (!refocus.current) return;
         refocus.current = false;
         const input = field.current;
         if (input === null) return;
         input.focus();
+        const was = kept.current;
+        kept.current = null;
+        if (was !== null) {
+            input.setSelectionRange(was.start, was.end, was.direction);
+            return;
+        }
         const end = input.value.length;
         input.setSelectionRange(end, end);
     }, [revealed]);
     return {
         field,
-        onMouseDown: (event) => event.preventDefault(),
+        onMouseDown: (event) => {
+            event.preventDefault();
+            const input = field.current;
+            kept.current = input !== null && input.ownerDocument.activeElement === input && input.selectionStart !== null && input.selectionEnd !== null
+                ? { start: input.selectionStart, end: input.selectionEnd, direction: input.selectionDirection ?? 'none' }
+                : null;
+        },
         // A click a key made has no pointer count (detail 0).
         pressed: (event) => { if (event.detail > 0) refocus.current = true; },
     };
@@ -40,7 +55,7 @@ export function cx(...names: ReadonlyArray<string | false | null | undefined>): 
     return names.filter(Boolean).join(' ');
 }
 
-/** The kit's few glyphs, inline: no icon font, no dependency. Decorative -- the text beside them carries the meaning. */
+/** The kit's few glyphs, inline: no icon font, no dependency. Decorative - the text beside them carries the meaning. */
 export function Glyph({ name }: { name: 'lock' | 'spinner' | 'back' | 'close' | 'warning' | 'check' | 'info' }): ReactNode {
     const common = { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true, focusable: false } as const;
     switch (name) {

@@ -4,7 +4,7 @@ import { Icon } from './Icon.js';
 
 export interface PageHeaderProps {
     readonly title: ReactNode;
-    /** Whose or what this page is about ("Work mail · 3 folders"). */
+    /** Whose or what this page is about ("Work mail: 3 folders"). */
     readonly scope?: ReactNode;
     /** The page's own actions, at the right. */
     readonly actions?: ReactNode;

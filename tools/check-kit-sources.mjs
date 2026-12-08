@@ -1,4 +1,4 @@
-// check-kit-sources.mjs <kit.contract.json> -- is the kit's declaration true of its code?
+// check-kit-sources.mjs <kit.contract.json> - is the kit's declaration true of its code?
 //
 // tools/check-kit.mjs asks whether the declaration covers the contract. A declaration is a claim, though: this asks
 // whether every component it names as `implementedBy` is exported from src/index.ts, and whether every server state's
