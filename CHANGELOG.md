@@ -2,6 +2,13 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.50 (2026-12-09)
+
+A file's tile, drawn from the kind the server gave it.
+
+- `FileTile`: a quiet skeleton while the preview loads, the preview once loaded, otherwise the icon of the file's kind on a light ground with the extension at the foot (`extensionLabel`, shown only). A preview that fails shows the icon, says the host's "Preview unavailable" as the tooltip and calls `onPreviewError` once; never the browser's broken picture.
+- Icons for the file-kind table's icon ids: `file-blank`, `file-pdf`, `file-word`, `file-spreadsheet`, `file-presentation`, `file-template`, `file-image`, `file-archive`, `file-audio`, `file-video`, `file-email`; text and documents draw `file`, code `file-code`. `FILE_KIND_ICONS` (from `icons.json`'s `fileKinds`) and `iconForFileKind` map an id to the kit's icon, an unknown id to the blank file.
+
 ## 0.1.0-alpha.49 (2026-12-08)
 
 A pointer press on a password eye keeps the caret and the selection where they were when the field had the focus.
