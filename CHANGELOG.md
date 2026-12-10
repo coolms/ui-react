@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- `Composer`: no focus ring on the message input. While its text has the focus, its edge (in a reply, the box's) is `--cms-border-input-focus` at the width it has at rest, as the components contract says. Every other field keeps its ring.
+
 ## 0.1.0-alpha.50 (2026-12-09)
 
 A file's tile, drawn from the kind the server gave it.
