@@ -630,12 +630,16 @@
 .cms-composer__input { flex: 1; min-width: 0; resize: none; border: 1px solid var(--cms-border-input); border-radius: var(--cms-radius-field); background: var(--cms-input-bg); color: var(--cms-text); font: inherit; font-size: var(--cms-font-size-body-lg); }
 .cms-composer--chat .cms-composer__input { padding: var(--cms-space-3) var(--cms-space-4); border-radius: var(--cms-radius-pill); }
 .cms-composer--chat { padding: var(--cms-space-3) var(--cms-space-5); border-top: 1px solid var(--cms-border); background: var(--cms-surface); }
-.cms-composer--reply { flex-wrap: wrap; padding: var(--cms-space-4); border: 1px solid var(--cms-border); border-radius: var(--cms-radius-card); background: var(--cms-surface); }
+.cms-composer--reply { flex-wrap: wrap; padding: var(--cms-space-4); border: 1px solid var(--cms-border-input); border-radius: var(--cms-radius-card); background: var(--cms-surface); }
 .cms-composer--reply .cms-composer__title { flex-basis: 100%; color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
 .cms-composer--reply .cms-composer__input { flex-basis: 100%; padding: var(--cms-space-2) var(--cms-space-3); border-color: transparent; }
 .cms-composer--reply .cms-composer__send { margin-left: auto; }
 .cms-composer--reply .cms-composer__leading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cms-space-2); min-width: 0; }
-.cms-composer__input:focus { outline: 2px solid var(--cms-focus-ring); outline-offset: 1px; }
+/* A message input has no ring: while its text has the focus, its edge is the stronger one, at its own width. In a reply
+   the edge is the box's. Forced colours draw the outline. A button beside it keeps its ring. */
+.cms-composer__input:focus { border-color: var(--cms-border-input-focus); outline: 2px solid transparent; }
+.cms-composer--reply .cms-composer__input:focus { border-color: transparent; }
+.cms-composer--reply:has(.cms-composer__input:focus) { border-color: var(--cms-border-input-focus); }
 .cms-composer__send-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--cms-radius-control); background: var(--cms-accent); color: var(--cms-accent-fg); cursor: pointer; }
 .cms-composer__send-round:disabled, .cms-composer__send:disabled { opacity: 0.55; cursor: not-allowed; }
 
