@@ -2,6 +2,12 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.52 (2026-12-12)
+
+A chat composer that can be disabled, carries what goes above its field, and draws its caller's attach menu.
+
+- `Composer`: `disabled` turns the field and Send off, and neither Enter nor a submit sends. `children` is drawn inside the composer above its field (a quoted message, the files chosen for the message). `inputRef` hands over the field, to move the focus to it. `className` sits beside the kit's classes. `leading` is now drawn by a chat composer too, before its field (an attach menu); with `onAttach` as well, both are drawn, `leading` first. Each one left out draws what alpha.51 draws.
+
 ## 0.1.0-alpha.51 (2026-12-11)
 
 Icons for a read-only folder's lock, a message's React and its Pin; the message input's focus is its edge, not a ring.
