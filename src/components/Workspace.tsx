@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Icon, type IconName } from './Icon.js';
 import { Splitter, readSplitterWidth } from './Splitter.js';
 import { cx, withDefaults } from './internal.js';
@@ -424,8 +424,8 @@ export interface ComposerProps {
     /** The attach button's name, in the app's language ("Attach a file"). */
     readonly attachLabel?: string;
     /**
-     * A quick reply's own controls, at the start of its last row, before Send (an attach menu). A chat composer does not
-     * draw them. With `onAttach` as well, a reply draws both: these first, then the attach button.
+     * The composer's own controls (an attach menu): a quick reply's at the start of its last row, before Send; a chat
+     * composer's before its field. With `onAttach` as well, both are drawn: these first, then the attach button.
      */
     readonly leading?: ReactNode;
     /**
@@ -433,15 +433,23 @@ export interface ComposerProps {
      * with files and no text, or may not go over its mailbox's limit.
      */
     readonly canSend?: boolean;
+    /** Nothing can be written or sent (the placeholder says why): the field and Send are disabled. */
+    readonly disabled?: boolean;
+    /** Drawn inside the composer, above its field: a quoted message, the files chosen for the message. */
+    readonly children?: ReactNode;
+    /** The field itself, for moving the focus to it (a message newly quoted). */
+    readonly inputRef?: Ref<HTMLTextAreaElement>;
+    /** The caller's own class, beside the kit's. */
+    readonly className?: string;
 }
 
 /**
  * Writing a message: the text, attaching a file, sending. Enter sends a chat message; Shift+Enter starts a new line.
  * Enter while an input method is composing (Chinese, Japanese, Korean...) belongs to the composition and never sends.
  */
-export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend }: ComposerProps): ReactNode {
+export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className }: ComposerProps): ReactNode {
     const id = useId();
-    const sendable = canSend ?? value.trim() !== '';
+    const sendable = !disabled && (canSend ?? value.trim() !== '');
     const submit = (e: FormEvent) => {
         e.preventDefault();
         if (sendable) onSend();
@@ -452,15 +460,19 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
         </button>
     ) : null;
     return (
-        <form className={cx('cms-composer', `cms-composer--${variant}`)} onSubmit={submit}>
+        <form className={cx('cms-composer', `cms-composer--${variant}`, className)} onSubmit={submit}>
             <label htmlFor={id} className={variant === 'reply' ? 'cms-composer__title' : 'cms-visually-hidden'}>{label}</label>
+            {children}
+            {variant === 'chat' ? leading : null}
             {variant === 'chat' ? attach : null}
             <textarea
+                ref={inputRef}
                 id={id}
                 className="cms-composer__input"
                 rows={variant === 'reply' ? 3 : 1}
                 placeholder={placeholder}
                 value={value}
+                disabled={disabled}
                 onChange={e => onChange(e.target.value)}
                 onKeyDown={e => {
                     // keyCode 229: the composing key, on browsers that do not set isComposing.

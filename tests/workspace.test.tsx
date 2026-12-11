@@ -250,3 +250,59 @@ describe('an avatar for no one', () => {
         expect(avatar()).toHaveTextContent('AK');
     });
 });
+
+describe('Composer', () => {
+    function Chat(props: Partial<Parameters<typeof Composer>[0]> & { readonly sent?: (body: string) => void }) {
+        const [value, setValue] = useState('');
+        const { sent, ...rest } = props;
+        return <Composer label="Message Anna" placeholder="Message Anna" value={value} onChange={setValue} onSend={() => { sent?.(value); setValue(''); }} sendLabel="Send" {...rest} />;
+    }
+
+    it('sends on Enter, keeps Shift+Enter for a new line, and never sends empty words', async () => {
+        const sent = vi.fn();
+        render(<Chat sent={sent} />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        await userEvent.type(field, '{Enter}');
+        expect(sent).not.toHaveBeenCalled();
+        await userEvent.type(field, 'Hello{Shift>}{Enter}{/Shift}there');
+        expect(field).toHaveValue('Hello\nthere');
+        await userEvent.type(field, '{Enter}');
+        expect(sent).toHaveBeenCalledWith('Hello\nthere');
+    });
+
+    it('Enter while an input method composes belongs to the composition', () => {
+        const sent = vi.fn();
+        render(<Chat sent={sent} />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        fireEvent.change(field, { target: { value: '你好' } });
+        fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+        expect(sent).not.toHaveBeenCalled();
+    });
+
+    it('disabled: neither the field nor Send can be used, and Enter sends nothing', () => {
+        const sent = vi.fn();
+        render(<Chat sent={sent} disabled placeholder="This conversation cannot take messages" canSend />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        expect(field).toBeDisabled();
+        expect(field).toHaveAttribute('placeholder', 'This conversation cannot take messages');
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        fireEvent.keyDown(field, { key: 'Enter' });
+        fireEvent.submit(field.closest('form')!);
+        expect(sent).not.toHaveBeenCalled();
+    });
+
+    it('draws what it is given above the field, the caller\'s controls before it, and hands over the field', () => {
+        let field: HTMLTextAreaElement | null = null;
+        render(
+            <Chat className="caller-compose" leading={<button type="button">Attach</button>} inputRef={(el) => { field = el; }}>
+                <blockquote>Quoting Anna</blockquote>
+            </Chat>,
+        );
+        const form = screen.getByRole('textbox', { name: 'Message Anna' }).closest('form')!;
+        expect(form).toHaveClass('cms-composer', 'cms-composer--chat', 'caller-compose');
+        const order = [...form.children].map((el) => el.tagName.toLowerCase() + (el.textContent ? `:${el.textContent}` : ''));
+        expect(order).toEqual(['label:Message Anna', 'blockquote:Quoting Anna', 'button:Attach', 'textarea', 'button']);
+        expect(field).toBe(screen.getByRole('textbox', { name: 'Message Anna' }));
+    });
+});
