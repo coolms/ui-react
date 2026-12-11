@@ -4,6 +4,7 @@ All notable changes to `@coolms/ui-react` are listed here. Versions follow [sema
 
 ## Unreleased
 
+- `Icon`: `lock` (a folder the person may read but not change), `smile` (a message's React) and `pin` (Pin), read from the server's `lock`, `lock-fill`, `emoji-smile`, `pin`, `pin-angle` and `pin-fill`.
 - `Composer`: no focus ring on the message input. While its text has the focus, its edge (in a reply, the box's) is `--cms-border-input-focus` at the width it has at rest, as the components contract says. Every other field keeps its ring.
 
 ## 0.1.0-alpha.50 (2026-12-09)
