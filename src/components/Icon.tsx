@@ -11,6 +11,7 @@ export type IconName =
     | 'chevron-down' | 'chevron-left' | 'plus' | 'folder' | 'check' | 'server' | 'reply' | 'more'
     | 'download' | 'print' | 'open-separately' | 'important' | 'forward' | 'refresh' | 'file-code' | 'mail-open' | 'copy' | 'user'
     | 'folder-plus' | 'folder-x' | 'user-check' | 'user-x' | 'upload' | 'users' | 'settings' | 'hash' | 'funnel' | 'eye' | 'eye-off'
+    | 'lock' | 'smile' | 'pin'
     | 'file-blank' | 'file-pdf' | 'file-image' | 'file-archive' | 'file-audio' | 'file-video' | 'file-spreadsheet'
     | 'file-presentation' | 'file-word' | 'file-email' | 'file-template';
 
