@@ -10,6 +10,7 @@ const TYPED: Record<IconName, true> = {
     'chevron-down': true, 'chevron-left': true, plus: true, folder: true, check: true, server: true, reply: true, more: true,
     download: true, print: true, 'open-separately': true, important: true, forward: true, refresh: true, 'file-code': true, 'mail-open': true, copy: true, user: true,
     'folder-plus': true, 'folder-x': true, 'user-check': true, 'user-x': true, upload: true, users: true, settings: true, hash: true, funnel: true, eye: true, 'eye-off': true,
+    lock: true, smile: true, pin: true,
     'file-blank': true, 'file-pdf': true, 'file-image': true, 'file-archive': true, 'file-audio': true, 'file-video': true, 'file-spreadsheet': true,
     'file-presentation': true, 'file-word': true, 'file-email': true, 'file-template': true,
 };
@@ -20,6 +21,8 @@ describe('icons.json, the one source of the icons', () => {
         for (const target of Object.values(BOOTSTRAP_ICONS)) expect(ICON_NAMES).toContain(target);
         // An empty pane's icons, by the names the hosts give them.
         expect([BOOTSTRAP_ICONS['inbox'], BOOTSTRAP_ICONS['bell']]).toEqual(['inbox', 'bell']);
+        // A read-only folder's lock, a message's React and Pin, by the names the action trees use.
+        expect([BOOTSTRAP_ICONS['lock'], BOOTSTRAP_ICONS['lock-fill'], BOOTSTRAP_ICONS['emoji-smile'], BOOTSTRAP_ICONS['pin'], BOOTSTRAP_ICONS['pin-angle']]).toEqual(['lock', 'lock', 'smile', 'pin', 'pin']);
     });
 
     it("maps every icon id of the server's file-kind table to a kit icon, and an id it does not hold to the blank file", () => {
