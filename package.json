@@ -1,6 +1,6 @@
 {
   "name": "@coolms/ui-react",
-  "version": "0.1.0-alpha.52",
+  "version": "0.1.0-alpha.53",
   "description": "The CoolMS UI kit for React: the components of the CoolMS UI contract, styled by the CoolMS design tokens",
   "license": "MIT",
   "type": "module",
@@ -51,6 +51,9 @@
     "check:types-resolution": "node tools/check-types-resolution.mjs",
     "check:package": "node tools/check-package.mjs",
     "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@coolms/ui-client": "0.1.0-alpha.3"
   },
   "peerDependencies": {
     "react": "^19.2.3",

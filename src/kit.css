@@ -642,6 +642,12 @@
 .cms-composer--reply:has(.cms-composer__input:focus) { border-color: var(--cms-border-input-focus); }
 .cms-composer__send-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--cms-radius-control); background: var(--cms-accent); color: var(--cms-accent-fg); cursor: pointer; }
 .cms-composer__send-round:disabled, .cms-composer__send:disabled { opacity: 0.55; cursor: not-allowed; }
+/* A phone's chat composer: the field takes the rest of the row, and Send sits inside it at its end, drawn only while
+   there is something to send. The field keeps room for it so text never runs under it. */
+.cms-composer__field { position: relative; display: flex; flex: 1; min-width: 0; }
+.cms-composer__field .cms-composer__input { padding-inline-end: calc(var(--cms-space-3) + 36px); }
+.cms-composer__send-inside { position: absolute; inset-inline-end: var(--cms-space-1); bottom: var(--cms-space-1); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--cms-radius-pill); background: var(--cms-accent); color: var(--cms-accent-fg); cursor: pointer; }
+.cms-composer__send-inside:focus-visible { outline: 2px solid var(--cms-focus-ring); outline-offset: 2px; }
 
 /* Call */
 .cms-call-incoming { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--cms-space-2); width: 420px; max-width: 100%; padding: var(--cms-space-10) var(--cms-space-8); border-radius: var(--cms-radius-dialog); background: var(--cms-sidebar-bg); color: var(--cms-on-chrome); box-shadow: var(--cms-shadow-lg); }
