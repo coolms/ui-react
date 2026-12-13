@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import kitCss from '../src/kit.css?raw';
@@ -169,6 +169,43 @@ describe('ScreenShell', () => {
         expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Upload', 'New folder']);
         await userEvent.click(within(menu).getByRole('menuitem', { name: 'Upload' }));
         expect(upload).toHaveBeenCalledOnce();
+    });
+
+    it('a second press on the floating button closes the menu it opened, and the next press opens it', async () => {
+        render(
+            <ScreenShell title="Drive" primary={{ label: 'New', icon: 'plus', menu: [{ id: 'upload', label: 'Upload', offer: { offered: true, locked: false }, onSelect: () => undefined }] }}>
+                <p />
+            </ScreenShell>,
+        );
+        const plus = screen.getByRole('button', { name: 'New' });
+        await userEvent.click(plus);
+        expect(screen.getByRole('menu', { name: 'New' })).toBeInTheDocument();
+        // A real press: the menu hears the press outside it first, then the button its click.
+        await userEvent.click(plus);
+        await waitFor(() => expect(screen.queryByRole('menu', { name: 'New' })).toBeNull());
+        expect(plus).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(plus);
+        expect(await screen.findByRole('menu', { name: 'New' })).toBeInTheDocument();
+    });
+
+    it('an open item\'s avatar stands before its title, and its own icon actions before the shell\'s icons', () => {
+        render(
+            <ScreenShell
+                title="Anna Kowalska"
+                back={{ label: 'Chat', href: '/chat' }}
+                titleLeading={<span data-testid="avatar">AK</span>}
+                actions={<button type="button">Call</button>}
+                search={{ label: 'Search', onOpen: () => undefined }}
+            >
+                <p />
+            </ScreenShell>,
+        );
+        const bar = screen.getByRole('banner');
+        const heading = within(bar).getByRole('heading', { name: 'Anna Kowalska' });
+        expect(heading.previousElementSibling).toHaveClass('cms-screen__title-leading');
+        expect(within(heading.previousElementSibling as HTMLElement).getByTestId('avatar')).toBeInTheDocument();
+        const trailing = bar.querySelector('.cms-screen__trailing')!;
+        expect([...trailing.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Call', 'Search']);
     });
 
     it('the bar gives Back\'s name up before the title', () => {

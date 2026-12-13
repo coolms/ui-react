@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.54 (2026-12-13)
+
+The screen shell's floating button as every phone section's, a one-row bar for an open conversation, and ui-client 0.1.0-alpha.5.
+
+- `ScreenShell`: a second press on the floating button closes the menu it opened (the press outside closed it first, and the click opened it again); the next press opens it.
+- `ScreenShell` takes `titleLeading`, drawn just before the title on the bar (an open conversation's avatar), and `actions`, the open item's own icon actions at the row's end before the shell's icons (a conversation's Call), so an item's screen is one row.
+- `@coolms/ui-client` moves to 0.1.0-alpha.5 (its entry answers require too; it adds the paste and drafts cores).
+
 ## 0.1.0-alpha.53 (2026-12-13)
 
 The chat composer drawn from `@coolms/ui-client`'s composer core, growing with what is written, and Send inside the field on a phone.

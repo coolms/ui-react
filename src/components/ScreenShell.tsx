@@ -22,6 +22,10 @@ export type ScreenPrimary =
 export interface ScreenShellProps {
     /** The current place's name. */
     readonly title: string;
+    /** Drawn just before the title, on the same row: an open conversation's avatar. */
+    readonly titleLeading?: ReactNode;
+    /** The open item's own icon actions (a conversation's Call), at the row's end before the shell's own icons. */
+    readonly actions?: ReactNode;
     /** On a nested screen: where Back leads, named by the parent's name. Absent at a section's root. */
     readonly back?: { readonly label: string; readonly href?: string; readonly onBack?: () => void };
     /** At a section's root: the section's own navigation (mail's folders), an icon button the host supplies. */
@@ -187,7 +191,7 @@ export function filterGoesIntoMore({ bar, leading, gap, icon, iconGap, search, m
  * scrolls on its own and refreshes by a pull from its top; the primary action floating at the bottom right, its menu
  * opening above it. What fills each slot is the host's, from the server's declared nodes.
  */
-export function ScreenShell({ title, back, navigation, search, searching, more = [], moreLabel = 'More actions', globals, filter, primary: declared, onRefresh, pullText, barHidden, children }: ScreenShellProps): ReactNode {
+export function ScreenShell({ title, titleLeading, actions, back, navigation, search, searching, more = [], moreLabel = 'More actions', globals, filter, primary: declared, onRefresh, pullText, barHidden, children }: ScreenShellProps): ReactNode {
     // A primary menu with no entry to show is not drawn at all: no empty menus.
     const primary = declared === undefined
         || ('menu' in declared ? !declared.menu.some(m => m.offer.offered) : declared.offer?.offered === false)
@@ -206,6 +210,8 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
     const closeMore = useCallback(() => setMoreAt(null), []);
     // A press on More while its menu is open closes the menu; the click of that press does not open it again.
     const moreWasOpen = useRef(false);
+    // The same for the primary's menu: a second press on the floating button closes the menu it opened.
+    const primaryWasOpen = useRef(false);
     const bar = useRef<HTMLElement>(null);
     const trailing = useRef<HTMLDivElement>(null);
     const moreButton = useRef<HTMLButtonElement>(null);
@@ -229,7 +235,7 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
     const withFilter = filter !== undefined && filter.options.length >= 2;
     const [narrow, setNarrow] = useState(false);
     const inMore = withFilter && withMore && narrow;
-    const shellKey = JSON.stringify([withFilter, withMore, inMore, search !== undefined, searching !== undefined, back !== undefined, title, choiceText]);
+    const shellKey = JSON.stringify([withFilter, withMore, inMore, search !== undefined, searching !== undefined, back !== undefined, title, choiceText, titleLeading !== undefined, actions !== undefined]);
     const fit = useCallback(() => {
         const header = bar.current;
         const icons = trailing.current;
@@ -337,6 +343,7 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                         )
                     ) : navigation}
                 </div>
+                {titleLeading !== undefined ? <span className="cms-screen__title-leading">{titleLeading}</span> : null}
                 {choice === null ? <h1 className="cms-screen__title" title={title}>{title}</h1> : (
                     <h1 className="cms-screen__title cms-screen__title--filtered" title={title + choiceText}>
                         <span className="cms-screen__title-place">
@@ -353,6 +360,7 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                     </span>
                 ) : null}
                 <div ref={trailing} className="cms-screen__trailing">
+                    {actions}
                     {search !== undefined ? (
                         <button type="button" className="cms-icon-button cms-screen__icon" aria-label={search.label} title={search.label} onClick={search.onOpen}>
                             <Icon name="search" />
@@ -405,6 +413,7 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                     }}
                     onMouseEnter={() => tips.pointerIn(TIP)}
                     onMouseLeave={() => tips.pointerOut(TIP)}
+                    onMouseDown={() => { primaryWasOpen.current = menuAt !== null; }}
                     onKeyDown={(event) => {
                         if (event.key === 'Escape' && refusal !== null) {
                             setReasonShown(false);
@@ -417,7 +426,9 @@ export function ScreenShell({ title, back, navigation, search, searching, more =
                             tips.show(TIP);
                         } else if ('menu' in primary) {
                             const r = event.currentTarget.getBoundingClientRect();
-                            setMenuAt(menuAt === null ? { x: r.left, y: r.top } : null);
+                            // Open at the press unless it was open when the press began: the press outside it closed it.
+                            setMenuAt(primaryWasOpen.current || menuAt !== null ? null : { x: r.left, y: r.top });
+                            primaryWasOpen.current = false;
                         } else {
                             primary.onPress();
                         }
