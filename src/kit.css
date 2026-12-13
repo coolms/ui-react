@@ -334,6 +334,7 @@
 .cms-screen__icon { width: var(--cms-control-height-md); height: var(--cms-control-height-md); }
 /* More while the filter in it is not the default one; its hover keeps the accent. */
 .cms-icon-button.cms-screen__icon.cms-screen__icon--active { background: var(--cms-accent-light); color: var(--cms-accent-text); }
+.cms-screen__title-leading { display: inline-flex; flex: none; align-items: center; margin-inline-end: var(--cms-space-2); }
 .cms-screen__content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 .cms-screen__primary { position: absolute; right: var(--cms-space-4); bottom: var(--cms-space-4); z-index: 2; width: calc(var(--cms-control-height-lg) + var(--cms-space-3)); height: calc(var(--cms-control-height-lg) + var(--cms-space-3)); min-height: 0; padding: 0; border-radius: 50%; justify-content: center; box-shadow: var(--cms-shadow-md); }
 /* A refused primary stays, greyed as a whole, as the header's does: a wash of the surface over the button and its icon,
