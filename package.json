@@ -52,6 +52,9 @@
     "check:package": "node tools/check-package.mjs",
     "prepack": "npm run build"
   },
+  "dependencies": {
+    "@coolms/ui-client": "0.1.0-alpha.3"
+  },
   "peerDependencies": {
     "react": "^19.2.3",
     "react-dom": "^19.2.3"

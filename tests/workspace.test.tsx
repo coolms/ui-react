@@ -305,4 +305,57 @@ describe('Composer', () => {
         expect(order).toEqual(['label:Message Anna', 'blockquote:Quoting Anna', 'button:Attach', 'textarea', 'button']);
         expect(field).toBe(screen.getByRole('textbox', { name: 'Message Anna' }));
     });
+
+    it('sends on Ctrl or Cmd with Enter too, and a reply box sends only on those', () => {
+        const sent = vi.fn();
+        const { unmount } = render(<Chat sent={sent} />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        fireEvent.change(field, { target: { value: 'Hello' } });
+        fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true });
+        expect(sent).toHaveBeenLastCalledWith('Hello');
+        unmount();
+        const replied = vi.fn();
+        render(<Chat sent={replied} variant="reply" />);
+        const box = screen.getByRole('textbox', { name: 'Message Anna' });
+        fireEvent.change(box, { target: { value: 'Thanks' } });
+        fireEvent.keyDown(box, { key: 'Enter' });
+        expect(replied).not.toHaveBeenCalled();
+        fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
+        expect(replied).toHaveBeenCalledWith('Thanks');
+    });
+
+    it('with Send in the field, draws it there only while there is something to send', async () => {
+        const sent = vi.fn();
+        render(<Chat sent={sent} sendInField leading={<button type="button">Add</button>} />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        expect(field.closest('form')).toHaveClass('cms-composer--send-in-field');
+        expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+        await userEvent.type(field, 'Hi');
+        const send = screen.getByRole('button', { name: 'Send' });
+        expect(send.parentElement).toBe(field.parentElement);
+        expect(field.parentElement).toHaveClass('cms-composer__field');
+        await userEvent.click(send);
+        expect(sent).toHaveBeenCalledWith('Hi');
+        expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+    });
+
+    it('a chat field grows with what is written, by its measured height, to five rows and then scrolls', () => {
+        let height = 20;
+        const measured = vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+        try {
+            render(<Chat inputRef={(el) => { if (el) el.style.lineHeight = '20px'; }} />);
+            const field = screen.getByRole('textbox', { name: 'Message Anna' }) as HTMLTextAreaElement;
+            expect(field.rows).toBe(1);
+            height = 60;
+            fireEvent.change(field, { target: { value: 'one\ntwo\nthree' } });
+            expect(field.rows).toBe(3);
+            expect(field.style.overflowY).toBe('hidden');
+            height = 140;
+            fireEvent.change(field, { target: { value: 'one\ntwo\nthree\nfour\nfive\nsix\nseven' } });
+            expect(field.rows).toBe(5);
+            expect(field.style.overflowY).toBe('auto');
+        } finally {
+            measured.mockRestore();
+        }
+    });
 });
