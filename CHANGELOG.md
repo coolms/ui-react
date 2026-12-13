@@ -2,7 +2,7 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.53 (2026-12-13)
 
 The chat composer drawn from `@coolms/ui-client`'s composer core, growing with what is written, and Send inside the field on a phone.
 
