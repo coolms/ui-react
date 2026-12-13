@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+The chat composer drawn from `@coolms/ui-client`'s composer core, growing with what is written, and Send inside the field on a phone.
+
+- `Composer` decides with ui-client's composer core (`@coolms/ui-client` 0.1.0-alpha.3, a dependency now): in a chat composer Enter and Ctrl/Cmd+Enter send and Shift or Alt with Enter starts a new line; in a reply box Enter is a new line and Ctrl/Cmd+Enter sends (new); nothing sends while an input method composes. Send is offered by the core's rule when the caller gives no `canSend`.
+- A chat field grows with what is written, from its measured height, to `maxRows` (5 by default), then scrolls.
+- `sendInField`: a chat composer's Send drawn inside the field at its end, only while there is something to send; the field takes the rest of the row (a phone's composer).
+
 ## 0.1.0-alpha.52 (2026-12-12)
 
 A chat composer that can be disabled, carries what goes above its field, and draws its caller's attach menu.

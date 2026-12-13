@@ -1,3 +1,4 @@
+import { canSend as offersSend, COMPOSER_MAX_ROWS, composerKey, composerRows } from '@coolms/ui-client';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Icon, type IconName } from './Icon.js';
 import { Splitter, readSplitterWidth } from './Splitter.js';
@@ -441,15 +442,44 @@ export interface ComposerProps {
     readonly inputRef?: Ref<HTMLTextAreaElement>;
     /** The caller's own class, beside the kit's. */
     readonly className?: string;
+    /** The most rows a chat field grows to as text is written, before it scrolls; 5 by default. */
+    readonly maxRows?: number;
+    /**
+     * A chat composer's Send drawn inside the field, at its end, and only while there is something to send (a phone's
+     * composer): the field takes the rest of the row.
+     */
+    readonly sendInField?: boolean;
 }
 
 /**
- * Writing a message: the text, attaching a file, sending. Enter sends a chat message; Shift+Enter starts a new line.
- * Enter while an input method is composing (Chinese, Japanese, Korean...) belongs to the composition and never sends.
+ * Writing a message: the text, attaching a file, sending, by the composer core of @coolms/ui-client (the admin's
+ * messages decide the same way). In a chat composer Enter and Ctrl/Cmd+Enter send and Shift or Alt with Enter starts a
+ * new line; in a reply box Enter is a new line and Ctrl/Cmd+Enter sends. A key while an input method is composing
+ * (Chinese, Japanese, Korean...) belongs to the composition and never sends. A chat field grows with what is written,
+ * by its measured height, to `maxRows`, then scrolls.
  */
-export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className }: ComposerProps): ReactNode {
+export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className, maxRows = COMPOSER_MAX_ROWS, sendInField = false }: ComposerProps): ReactNode {
     const id = useId();
-    const sendable = !disabled && (canSend ?? value.trim() !== '');
+    const sendable = !disabled && (canSend ?? offersSend({ text: value }));
+    const field = useRef<HTMLTextAreaElement | null>(null);
+    const holdField = (el: HTMLTextAreaElement | null) => {
+        field.current = el;
+        if (typeof inputRef === 'function') inputRef(el);
+        else if (inputRef) (inputRef as { current: HTMLTextAreaElement | null }).current = el;
+    };
+    // A chat field grows with what is written: measured at one row, then given the rows the core answers.
+    useLayoutEffect(() => {
+        const el = field.current;
+        if (el === null || variant !== 'chat') return;
+        el.rows = 1;
+        const style = getComputedStyle(el);
+        const fontSize = parseFloat(style.fontSize) || 16;
+        const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.2;
+        const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+        const { rows, scrolls } = composerRows({ contentHeight: el.scrollHeight, lineHeight, padding, max: maxRows });
+        el.rows = rows;
+        el.style.overflowY = scrolls ? 'auto' : 'hidden';
+    }, [value, variant, maxRows]);
     const submit = (e: FormEvent) => {
         e.preventDefault();
         if (sendable) onSend();
@@ -459,33 +489,47 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
             <Icon name="paperclip" />
         </button>
     ) : null;
+    const input = (
+        <textarea
+            ref={holdField}
+            id={id}
+            className="cms-composer__input"
+            rows={variant === 'reply' ? 3 : 1}
+            placeholder={placeholder}
+            value={value}
+            disabled={disabled}
+            onChange={e => onChange(e.target.value)}
+            onKeyDown={e => {
+                // keyCode 229: the composing key, on browsers that do not set isComposing.
+                const action = composerKey(
+                    { key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey, alt: e.altKey, isComposing: e.nativeEvent.isComposing || e.keyCode === 229 },
+                    variant === 'chat',
+                );
+                if (action !== 'send') return;
+                e.preventDefault();
+                if (sendable) onSend();
+            }}
+        />
+    );
     return (
-        <form className={cx('cms-composer', `cms-composer--${variant}`, className)} onSubmit={submit}>
+        <form className={cx('cms-composer', `cms-composer--${variant}`, sendInField && variant === 'chat' && 'cms-composer--send-in-field', className)} onSubmit={submit}>
             <label htmlFor={id} className={variant === 'reply' ? 'cms-composer__title' : 'cms-visually-hidden'}>{label}</label>
             {children}
             {variant === 'chat' ? leading : null}
             {variant === 'chat' ? attach : null}
-            <textarea
-                ref={inputRef}
-                id={id}
-                className="cms-composer__input"
-                rows={variant === 'reply' ? 3 : 1}
-                placeholder={placeholder}
-                value={value}
-                disabled={disabled}
-                onChange={e => onChange(e.target.value)}
-                onKeyDown={e => {
-                    // keyCode 229: the composing key, on browsers that do not set isComposing.
-                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                    if (variant === 'chat' && e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        if (sendable) onSend();
-                    }
-                }}
-            />
+            {variant === 'chat' && sendInField ? (
+                <div className="cms-composer__field">
+                    {input}
+                    {sendable ? (
+                        <button type="submit" className="cms-composer__send-inside" aria-label={sendLabel}>
+                            <Icon name="send" size={18} />
+                        </button>
+                    ) : null}
+                </div>
+            ) : input}
             {variant === 'reply' && leading !== undefined ? <div className="cms-composer__leading">{leading}</div> : null}
             {variant === 'reply' ? attach : null}
-            {variant === 'chat' ? (
+            {variant === 'chat' && sendInField ? null : variant === 'chat' ? (
                 <button type="submit" className="cms-composer__send-round" aria-label={sendLabel} disabled={!sendable}>
                     <Icon name="send" />
                 </button>
