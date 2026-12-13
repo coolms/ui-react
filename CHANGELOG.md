@@ -2,7 +2,7 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.54 (2026-12-13)
 
 The screen shell's floating button as every phone section's, a one-row bar for an open conversation, and ui-client 0.1.0-alpha.5.
 
