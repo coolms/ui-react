@@ -53,7 +53,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@coolms/ui-client": "0.1.0-alpha.12"
+    "@coolms/ui-client": "0.1.0-alpha.15"
   },
   "peerDependencies": {
     "react": "^19.2.3",
