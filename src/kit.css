@@ -49,6 +49,15 @@
 .cms-button.is-busy { opacity: 0.8; cursor: progress; }
 .cms-button.is-locked { border-style: dashed; }
 
+/* Split button: the primary action and, joined to it, the arrow opening its further actions. A refused primary stays
+   pressable and is only dimmed; the line between the two is the button's own border. */
+.cms-split { display: inline-flex; align-items: stretch; }
+.cms-split.has-menu .cms-split__primary { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cms-split__arrow { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding: 0 8px; }
+.cms-split--primary .cms-split__arrow { border-left-color: var(--cms-accent-contrast); }
+.cms-split__primary.is-refused { opacity: 0.55; cursor: not-allowed; }
+.cms-split__caret { line-height: 1; }
+
 .cms-icon-button {
     display: inline-flex;
     align-items: center;

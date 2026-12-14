@@ -20,6 +20,7 @@
     "filter-menu": { "implementedBy": "FilterMenu", "states": ["default", "active", "open", "focused"] },
     "screen-shell": { "implementedBy": "ScreenShell", "states": ["root", "nested", "with-filter", "filtered", "filter-in-more", "with-primary-action", "with-primary-menu", "with-more", "pulling", "refreshing", "searching", "bar-hidden"] },
     "context-menu": { "implementedBy": "ContextMenu", "states": ["open", "item-danger", "item-locked", "item-refused", "item-disabled"] },
+    "split-button": { "implementedBy": "SplitButton", "states": ["default", "with-menu", "open", "primary-refused", "item-refused", "busy"] },
     "file-viewer": { "implementedBy": "FileViewer", "states": ["loading", "error", "no-preview", "editing", "editing-closing", "editing-conflict", "with-edit", "with-siblings", "with-thumbnails", "with-attachment-strip", "phone"] },
     "file-picker": { "implementedBy": "FilePicker", "states": ["loading", "empty", "error", "denied", "with-selection", "with-budget", "over-budget", "disabled-entry", "paging", "phone"] },
     "notification": { "implementedBy": "Notification", "states": ["unread", "read", "collapsed", "expanded", "with-action", "row-action"] },

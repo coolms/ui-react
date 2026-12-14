@@ -1,19 +1,19 @@
 {
   "repository": "coolms/design-tokens",
-  "tag": "v0.37.0",
-  "commit": "04f8c3083fde17a36cd051c49527c795dd7b0e15",
+  "tag": "v0.41.0",
+  "commit": "77631419ee6c553c8fe4238828f8056bdbd997cf",
   "files": {
     "dist/coolms-tokens.css": {
       "to": "src/tokens/coolms-tokens.css",
-      "sha256": "9a78d7f998ad1460ffb7d4d3189cc60ab5bde0d112baee34e7b31af7f35cb24f"
+      "sha256": "680960a219922d595149b8e2ac413a3871542dcc65912be0e3ad50ff99e6685b"
     },
     "contract/components.json": {
       "to": "contract/components.json",
-      "sha256": "77d73390059b30c7288546aeb0a80c7b042eee9f90917b3efba14467d469bec5"
+      "sha256": "952bc7e1ccfdc3d525a85cfd4464b4051dd5b394c45fc7004c86082f6184f406"
     },
     "contract/server-states.json": {
       "to": "contract/server-states.json",
-      "sha256": "c8332421aee691374188e2cddfb4f9a7eba1a7d8044309cbc63aeb63467b1562"
+      "sha256": "5e6b52848d7b48d5f0ae3706738e69faa9fc27208f75c1bc21d0476e76986787"
     },
     "tools/check-kit.mjs": {
       "to": "tools/check-kit.mjs",
