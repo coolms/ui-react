@@ -1,6 +1,6 @@
 {
   "$comment": "The components every CoolMS UI kit provides, by name, and the states each must render. A kit declares which of its components implements each entry (kit.contract.json); tools/check-kit.mjs fails when one is missing, or a state is. Names follow ui-angular's where it has one.",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "components": {
     "button": {
       "purpose": "An action. Primary, secondary, danger; an icon may lead.",
@@ -271,6 +271,30 @@
         "Disabled item: it stays in the menu, aria-disabled=\"true\", reached by the keys like any other, its reason under its label and named by aria-describedby; choosing it says the reason and the menu stays open on it. The rule is the context menu's.",
         "Choosing an item runs it, closes the menu and puts the focus on the primary. Escape and a press outside close it with the focus on the arrow; Tab closes it and the focus moves on.",
         "Busy: the primary keeps its place and says it is running (aria-busy), and cannot be pressed twice."
+      ]
+    },
+    "period-field": {
+      "purpose": "One field for when something happens, in place of a first day, a last day and their times: it reads \"9-11 Nov 2026\", or \"9 Nov, 10:00-11:00\" when not all day, both dates and times when it spans days. Pressing it opens one picker: the first and last day on one calendar, the times beside them. Its value, text, refusals and picker state are the period core of @coolms/ui-client; each kit draws them.",
+      "states": [
+        "default",
+        "empty",
+        "open",
+        "choosing-end",
+        "timed",
+        "all-day",
+        "refused",
+        "invalid",
+        "read-only",
+        "disabled"
+      ],
+      "behaviour": [
+        "Its value is wall-clock time as forms keep it, { start, end, allDay }, dates (YYYY-MM-DD) when all day: what goes in comes out unchanged when nothing was changed.",
+        "Dates and times are shown in the person's profile date format, 12 or 24 hour time and zone, never the device's locale: a yyyy-MM-dd profile never shows 09.11.2026. A format that names the month is compacted in its own order (\"9-11 Nov 2026\", \"Nov 9-11, 2026\"); a numeric one shows each end whole (\"2026-11-09 → 2026-11-11\").",
+        "The field is a button with aria-haspopup=\"dialog\" and aria-expanded; its accessible name is its label and the period spoken (\"9 to 11 Nov 2026\"), with no arrow or bare dash.",
+        "The picker is one month, weeks from Monday, as a grid: a first press chooses the first day, a second the last (an earlier one swaps them); while the last is chosen the hovered or focused day shows the range. Today is marked in the person's zone (aria-current=\"date\").",
+        "Keys: arrows move a day or a week, PageUp and PageDown a month, Home and End to the week's ends, the shown month following; Enter or Space chooses the focused day. Escape and a press outside cancel with the value unchanged and the focus back on the field.",
+        "Times are typed in the profile's form beside the calendar unless all day. A time that is not one is refused at its own end, in a sentence, until that end is put right; an end before its start is refused. While refused, Done stays pressable with aria-disabled=\"true\" and the reason shown, and chooses nothing.",
+        "Done gives the value and closes the picker with the focus on the field. Read-only: the period is shown and nothing opens."
       ]
     },
     "state": {
