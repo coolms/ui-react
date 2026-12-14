@@ -1,6 +1,6 @@
 {
   "$comment": "The components every CoolMS UI kit provides, by name, and the states each must render. A kit declares which of its components implements each entry (kit.contract.json); tools/check-kit.mjs fails when one is missing, or a state is. Names follow ui-angular's where it has one.",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "components": {
     "button": {
       "purpose": "An action. Primary, secondary, danger; an icon may lead.",
@@ -107,7 +107,7 @@
         "with-actions",
         "with-back-link"
       ],
-      "notes": "From tablet width up superseded by section-header (2026-11-23): a page draws its title and actions there, full-width on a one-column page. Leaves the contract once every kit implements section-header."
+      "notes": "From tablet width up superseded by section-header: a page draws its title and actions there, full-width on a one-column page. Leaves the contract once every kit implements section-header."
     },
     "section-header": {
       "purpose": "The head of a section from tablet width up, the first two rows of its section column: the section's declared title and the primary that acts on what the section column shows on the first, the section's context on the second. The layout every section uses, in every host (Mail, Chat, Drive, and the sections to come: Tracker, Documents, Media, Calendar). What goes in it is the server's, from the section's declared tree; the header only lays it out.",
@@ -252,6 +252,25 @@
       ],
       "behaviour": [
         "Disabled item: an action the server says cannot run now, for a reason it names, stays in the menu as a menuitem with aria-disabled=\"true\", reached by the arrow keys, its reason shown beside or under its label and named by aria-describedby; choosing it shows the reason and does nothing else, and the menu stays open. The rule is the pane toolbar's Disabled rule."
+      ]
+    },
+    "split-button": {
+      "purpose": "One primary action with its further actions beside it: the action itself, one press, and joined to it an arrow opening a menu of the others (Save, with Save and close and Save as). Its menu state and keys are the split button core of @coolms/ui-client; a kit draws it.",
+      "states": [
+        "default",
+        "with-menu",
+        "open",
+        "primary-refused",
+        "item-refused",
+        "busy"
+      ],
+      "behaviour": [
+        "The primary is always one press and never in the menu. Refused (the host names why it cannot run now), it stays pressable with aria-disabled=\"true\", its reason as its tooltip and its description; a press says the reason and runs nothing.",
+        "With no further actions there is no arrow: a plain button. The arrow is a menu button of its own, with its own accessible name, aria-haspopup=\"menu\" and aria-expanded.",
+        "The menu opens below the button, kept inside the viewport, on its first item (ArrowDown or Enter on the arrow) or its last (ArrowUp). The arrow keys, Home and End move over every item, wrapping; letters typed move to the next item starting with them.",
+        "Disabled item: it stays in the menu, aria-disabled=\"true\", reached by the keys like any other, its reason under its label and named by aria-describedby; choosing it says the reason and the menu stays open on it. The rule is the context menu's.",
+        "Choosing an item runs it, closes the menu and puts the focus on the primary. Escape and a press outside close it with the focus on the arrow; Tab closes it and the focus moves on.",
+        "Busy: the primary keeps its place and says it is running (aria-busy), and cannot be pressed twice."
       ]
     },
     "state": {
