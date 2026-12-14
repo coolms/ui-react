@@ -8,6 +8,7 @@ import {
     Button,
     ConfirmDialog,
     ContextMenu,
+    SplitButton,
     EmptyState,
     ErrorBanner,
     List,
@@ -208,6 +209,24 @@ function Demo(): ReactNode {
                     }}>Open the menu</Button>
                 </State>
                 <ContextMenu at={menuAt} items={menu} onClose={() => setMenuAt(null)} />
+            </Section>
+
+            <Section name="split-button">
+                <State name="default"><SplitButton label="Save" onPress={() => undefined} actions={[]} /></State>
+                <State name="with-menu / open / item-refused">
+                    <SplitButton
+                        variant="primary"
+                        label="Save"
+                        onPress={() => undefined}
+                        actions={[
+                            { id: 'save-close', label: 'Save and close', onSelect: () => undefined },
+                            { id: 'save-as', label: 'Save as', onSelect: () => undefined },
+                            { id: 'export', label: 'Export', disabledReason: 'Nothing to export yet.', onSelect: () => undefined },
+                        ]}
+                    />
+                </State>
+                <State name="primary-refused"><SplitButton label="Save" disabledReason="No changes to save." onPress={() => undefined} actions={[{ id: 'save-as', label: 'Save as', onSelect: () => undefined }]} /></State>
+                <State name="busy"><SplitButton label="Save" busy busyLabel="Saving" onPress={() => undefined} actions={[{ id: 'save-as', label: 'Save as', onSelect: () => undefined }]} /></State>
             </Section>
 
             <Section name="elevation-required">

@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.55 (2026-12-14)
+
+The split button, on ui-client 0.1.0-alpha.12's core; the contract at design-tokens v0.41.0.
+
+- `SplitButton`: one primary action and, joined to it, an arrow opening the further actions (none, a plain button). The primary is always one press; refused (`disabledReason`), it stays pressable, aria-disabled, and hands its reason to `onRefused`; busy, it keeps its place. In the kit's menu every item is reached by the arrows, Home, End and type-ahead, and a disabled one shows its reason under its label: choosing it says the reason and the menu stays open. Choosing returns the focus to the primary; Escape and a press outside return it to the arrow. Contract component `split-button`: default, with-menu, open, primary-refused, item-refused, busy.
+- The contract and tokens at design-tokens v0.41.0 (components contract 0.29.0). The token file gains `--cms-selection-bg`, `--cms-canvas-text-muted` and `--cms-code-inline-bg`; no value the kit uses changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.12 (the split button and editor shell cores; the session core since alpha.11).
+
 ## 0.1.0-alpha.54 (2026-12-13)
 
 The screen shell's floating button as every phone section's, a one-row bar for an open conversation, and ui-client 0.1.0-alpha.5.

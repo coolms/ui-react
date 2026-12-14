@@ -1,5 +1,5 @@
 {
-  "$comment": "The checkable list of every server-decided state a client can reach, where it is read, how every client reacts, and what no client may do. A kit or a client declares, per row, where it implements the reaction (kit.contract.json); tools/check-kit.mjs fails on a row with none. Rows follow the platform's server-state decisions (2026-10-13); reactions R1-R6 are written once here.",
+  "$comment": "The checkable list of every server-decided state a client can reach, where it is read, how every client reacts, and what no client may do. A kit or a client declares, per row, where it implements the reaction (kit.contract.json); tools/check-kit.mjs fails on a row with none. Rows follow the platform's server-state decisions; reactions R1-R6 are written once here.",
   "version": "0.1.0",
   "reactions": {
     "R1-reread": "State that expires is re-read, not remembered: a client re-fetches on the events that can have changed it (an elevation granted or ended, a refusal, focus after being away) and treats its own copy as stale.",
