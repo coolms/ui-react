@@ -14,6 +14,7 @@ import {
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from './internal.js';
 import { Icon } from './Icon.js';
+import { Toggle } from './Fields.js';
 
 /** The words the period field shows; English unless the caller gives its own. */
 export interface PeriodWords {
@@ -91,7 +92,7 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
                 ref={field}
                 id={id}
                 type="button"
-                className="cms-input cms-period__field"
+                className={cx('cms-input', 'cms-period__field', readOnly === true && 'is-read-only')}
                 aria-labelledby={`${id}-label ${id}-value`}
                 aria-haspopup="dialog"
                 aria-expanded={picker !== null}
@@ -218,17 +219,12 @@ function PeriodPicker({ state, onState, label, profile, words, today, allDayChoi
                 </tbody>
             </table>
             <div className="cms-period__times">
-                {allDayChoice ? (
-                    <label className="cms-period__all-day">
-                        <input type="checkbox" checked={state.allDay} onChange={e => send({ type: 'allDay', on: e.target.checked })} />
-                        {words.allDay}
-                    </label>
-                ) : null}
+                {allDayChoice ? <Toggle label={words.allDay} checked={state.allDay} onChange={on => send({ type: 'allDay', on })} /> : null}
                 {state.allDay ? null : (
-                    <>
+                    <div className="cms-period__time-pair">
                         <TimeBox label={words.start} time={state.startTime} profile={profile} refusal={state.startRefusal} onTime={raw => send({ type: 'time', side: 'start', raw })} />
                         <TimeBox label={words.end} time={state.endTime} profile={profile} refusal={state.endRefusal} onTime={raw => send({ type: 'time', side: 'end', raw })} />
-                    </>
+                    </div>
                 )}
             </div>
             {result.kind === 'refused' ? <p className="cms-period__refusal" role="alert">{result.reason}</p> : null}

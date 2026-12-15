@@ -91,6 +91,18 @@ describe('PeriodField', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('All day is a switch: on, the times go and Done gives the days alone', async () => {
+        const onChange = vi.fn();
+        render(<Held initial={{ start: '2026-11-09T10:00:00', end: '2026-11-11T11:00:00', allDay: false }} onChange={onChange} />);
+        await userEvent.click(screen.getByRole('button', { name: /^When/ }));
+        const dialog = screen.getByRole('dialog');
+        expect(within(dialog).getByLabelText('Start')).toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole('switch', { name: 'All day' }));
+        expect(within(dialog).queryByLabelText('Start')).toBeNull();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+        expect(onChange).toHaveBeenCalledWith({ start: '2026-11-09', end: '2026-11-11', allDay: true });
+    });
+
     it('a read-only field shows the period and opens nothing', async () => {
         render(<PeriodField label="When" value={{ start: '2026-11-09', end: '2026-11-11', allDay: true }} profile={NAMED} readOnly onChange={() => undefined} />);
         await userEvent.click(screen.getByRole('button', { name: /^When/ }));

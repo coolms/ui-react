@@ -1,4 +1,4 @@
-import { StrictMode, useState, type ReactNode } from 'react';
+import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/tokens/coolms-tokens.css';
 import '../src/kit.css';
@@ -9,6 +9,7 @@ import {
     ConfirmDialog,
     ContextMenu,
     SplitButton,
+    PeriodField,
     EmptyState,
     ErrorBanner,
     List,
@@ -229,6 +230,10 @@ function Demo(): ReactNode {
                 <State name="busy"><SplitButton label="Save" busy busyLabel="Saving" onPress={() => undefined} actions={[{ id: 'save-as', label: 'Save as', onSelect: () => undefined }]} /></State>
             </Section>
 
+            <Section name="period-field">
+                <PeriodStates />
+            </Section>
+
             <Section name="elevation-required">
                 <State name="not offered">
                     <p className="demo-note">This kit's clients never elevate: an action the server answers <code>elevate</code> is not offered at all.</p>
@@ -239,3 +244,29 @@ function Demo(): ReactNode {
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Demo /></StrictMode>);
+
+const NAMED = { dateFormat: 'd MMM yyyy', timeFormat: '24h' as const, timeZone: 'Europe/Berlin' };
+const ISO = { dateFormat: 'yyyy-MM-dd', timeFormat: '24h' as const, timeZone: 'Europe/Berlin' };
+const US = { dateFormat: 'MMM d, yyyy', timeFormat: '12h' as const, timeZone: 'America/New_York' };
+const DEMO_NOW = (): Date => new Date('2026-11-10T09:00:00Z');
+
+/** The period field's states. The address #period-open opens the first picker, so a screenshot can show it open. */
+function PeriodStates(): ReactNode {
+    const [days, setDays] = useState({ start: '2026-11-09', end: '2026-11-11', allDay: true });
+    const [timed, setTimed] = useState({ start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false });
+    useEffect(() => {
+        if (window.location.hash === '#period-open') document.querySelector<HTMLButtonElement>('#period-field .cms-period__field')?.click();
+    }, []);
+    return (
+        <>
+            <State name="default / all-day / open"><PeriodField label="When" value={days} profile={NAMED} now={DEMO_NOW} onChange={setDays} /></State>
+            <State name="timed"><PeriodField label="When" value={timed} profile={NAMED} now={DEMO_NOW} onChange={setTimed} /></State>
+            <State name="timed, month first, 12 hour"><PeriodField label="When" value={timed} profile={US} now={DEMO_NOW} onChange={setTimed} /></State>
+            <State name="numeric profile"><PeriodField label="When" value={days} profile={ISO} now={DEMO_NOW} onChange={setDays} /></State>
+            <State name="empty"><PeriodField label="When" value={{ start: '', end: '', allDay: true }} profile={NAMED} now={DEMO_NOW} onChange={() => undefined} /></State>
+            <State name="invalid"><PeriodField label="When" value={days} profile={NAMED} now={DEMO_NOW} error="The event must end after it starts." onChange={() => undefined} /></State>
+            <State name="read-only"><PeriodField label="When" value={days} profile={NAMED} now={DEMO_NOW} readOnly onChange={() => undefined} /></State>
+            <State name="disabled"><PeriodField label="When" value={days} profile={NAMED} now={DEMO_NOW} disabled onChange={() => undefined} /></State>
+        </>
+    );
+}
