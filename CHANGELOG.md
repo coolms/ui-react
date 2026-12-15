@@ -2,6 +2,17 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.59 (2026-12-15)
+
+`ZoomSurface`: pinch, pan and double tap on a viewer's content alone, on ui-client 0.1.0-alpha.21's zoom core; the contract at design-tokens v0.44.0.
+
+- `ZoomSurface` wraps a viewer's content (an image, a page). One finger pans, two pinch about the point between them, a double tap zooms in at the point and back to fit. Only its own area takes the gestures; the page's zoom stays everywhere else. A trackpad pinch (a wheel with Ctrl) zooms it and never the page.
+- A plain wheel and the keys (arrows, PageUp, PageDown, Home, End) move a page taller than its box; at the content's edge the page scrolls on. A wheel that counts in lines or pages moves as far as one in pixels. The area takes the focus and is named by its `label`.
+- Text stays selectable at rest; selection is held only during a gesture.
+- While zoomed it holds the gestures, so the file viewer's swipe between files waits until it is back at fit. `onZoomed` and `onScale` tell the host.
+- The contract at design-tokens v0.44.0 (components contract 0.32.0, the file viewer's zoom). No token value changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.21.
+
 ## 0.1.0-alpha.58 (2026-12-15)
 
 The file viewer's top bar names the file alone; the contract at design-tokens v0.43.0.
