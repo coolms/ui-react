@@ -11,7 +11,8 @@ import {
     type PeriodValue,
     type PickerState,
 } from '@coolms/ui-client';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { cx } from './internal.js';
 import { Icon } from './Icon.js';
 import { Toggle } from './Fields.js';
@@ -99,7 +100,7 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
                 aria-invalid={error != null || undefined}
                 aria-describedby={describedBy}
                 disabled={disabled}
-                onClick={() => { if (readOnly !== true) setPicker(openPicker(value)); }}
+                onClick={() => { if (readOnly !== true) setPicker(was => (was === null ? openPicker(value) : null)); }}
             >
                 <span aria-hidden="true">{text === '' ? w.empty : text}</span>
                 <span className="cms-period__spoken" id={`${id}-value`}>{text === '' ? w.empty : spoken}</span>
@@ -114,6 +115,7 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
             ) : null}
             {picker !== null ? (
                 <PeriodPicker
+                    anchor={field}
                     state={picker}
                     onState={setPicker}
                     label={label}
@@ -131,7 +133,11 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
     );
 }
 
-function PeriodPicker({ state, onState, label, profile, words, today, allDayChoice, onDone, onCancel }: {
+/** Below the tablet breakpoint the picker is a sheet at the foot of the screen. */
+const PHONE = '(max-width: 599.98px)';
+
+function PeriodPicker({ anchor, state, onState, label, profile, words, today, allDayChoice, onDone, onCancel }: {
+    anchor: RefObject<HTMLButtonElement | null>;
     state: PickerState;
     onState: (next: PickerState) => void;
     label: ReactNode;
@@ -155,10 +161,40 @@ function PeriodPicker({ state, onState, label, profile, words, today, allDayChoi
     useEffect(() => {
         if (moved) grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     }, [state.focus, moved]);
+    // Drawn in the page's body, so no box that clips or scrolls around the field cuts it: under the field, its start on
+    // the field's, kept inside the viewport and above the field when there is no room below. On a phone, a sheet at the
+    // foot of the screen (CSS), in the body too, so no transformed box around the field moves it.
+    const [pos, setPos] = useState<{ x: number; y: number } | 'sheet' | null>(null);
+    useLayoutEffect(() => {
+        const place = (): void => {
+            if (window.matchMedia?.(PHONE).matches === true) {
+                setPos('sheet');
+                return;
+            }
+            const box = anchor.current?.getBoundingClientRect();
+            const el = panel.current;
+            if (box === undefined || el === null) return;
+            const w = el.offsetWidth;
+            const h = el.offsetHeight;
+            const below = box.bottom + 4;
+            const y = below + h > window.innerHeight && box.top - 4 - h >= 0 ? box.top - 4 - h : below;
+            setPos({ x: Math.max(0, Math.min(box.left, window.innerWidth - w)), y: Math.max(0, Math.min(y, window.innerHeight - h)) });
+        };
+        place();
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, true);
+        return () => {
+            window.removeEventListener('resize', place);
+            window.removeEventListener('scroll', place, true);
+        };
+    }, [anchor, state.allDay, state.month]);
+
     useEffect(() => {
         panel.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+        // A press on the field itself is the field's (it closes the picker); any other outside the panel cancels.
         const outside = (event: MouseEvent): void => {
-            if (panel.current !== null && !panel.current.contains(event.target as Node)) onCancel();
+            const target = event.target as Node;
+            if (panel.current !== null && !panel.current.contains(target) && !anchor.current?.contains(target)) onCancel();
         };
         // Opening only: the panel takes the focus once, and a press outside it is a cancel.
         document.addEventListener('mousedown', outside);
@@ -180,8 +216,16 @@ function PeriodPicker({ state, onState, label, profile, words, today, allDayChoi
         send({ type: 'key', key: event.key });
     };
 
-    return (
-        <div ref={panel} className="cms-period__panel" role="dialog" aria-modal="false" aria-labelledby={titleId} onKeyDown={onKey}>
+    return createPortal(
+        <div
+            ref={panel}
+            className="cms-period__panel"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={titleId}
+            onKeyDown={onKey}
+            style={pos === 'sheet' ? undefined : { left: pos?.x ?? 0, top: pos?.y ?? 0, visibility: pos === null ? 'hidden' : undefined }}
+        >
             <span className="cms-period__spoken" id={titleId}>{label}</span>
             <div className="cms-period__head">
                 <button type="button" className="cms-icon-button" aria-label={words.previousMonth} onClick={() => send({ type: 'month', delta: -1 })}>
@@ -239,7 +283,8 @@ function PeriodPicker({ state, onState, label, profile, words, today, allDayChoi
                     {words.done}
                 </button>
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }
 

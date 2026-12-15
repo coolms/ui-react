@@ -103,6 +103,43 @@ describe('PeriodField', () => {
         expect(onChange).toHaveBeenCalledWith({ start: '2026-11-09', end: '2026-11-11', allDay: true });
     });
 
+    it('draws the picker in the page body, so a box that clips around the field never cuts it', async () => {
+        const { container } = render(
+            <div style={{ overflow: 'hidden', height: 80 }} data-testid="clip">
+                <Held initial={{ start: '2026-11-09', end: '2026-11-09', allDay: true }} />
+            </div>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /^When/ }));
+        const dialog = screen.getByRole('dialog');
+        expect(screen.getByTestId('clip')).not.toContainElement(dialog);
+        expect(container).not.toContainElement(dialog);
+        expect(dialog.parentElement).toBe(document.body);
+    });
+
+    it('opens above the field when there is no room below it', async () => {
+        const height = window.innerHeight;
+        render(<Held initial={{ start: '2026-11-09', end: '2026-11-09', allDay: true }} />);
+        const field = screen.getByRole('button', { name: /^When/ });
+        // The field near the foot of the window; the panel 300 high.
+        vi.spyOn(field, 'getBoundingClientRect').mockReturnValue({ top: height - 60, bottom: height - 20, left: 40, right: 340, width: 300, height: 40, x: 40, y: height - 60, toJSON: () => ({}) });
+        const offset = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+        await userEvent.click(field);
+        const dialog = screen.getByRole('dialog');
+        expect(dialog.style.top).toBe(`${height - 60 - 4 - 300}px`);
+        expect(dialog.style.left).toBe('40px');
+        offset.mockRestore();
+    });
+
+    it('a press on the field while the picker is open closes it', async () => {
+        render(<Held initial={{ start: '2026-11-09', end: '2026-11-09', allDay: true }} />);
+        const field = screen.getByRole('button', { name: /^When/ });
+        await userEvent.click(field);
+        expect(field).toHaveAttribute('aria-expanded', 'true');
+        await userEvent.click(field);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(field).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('a read-only field shows the period and opens nothing', async () => {
         render(<PeriodField label="When" value={{ start: '2026-11-09', end: '2026-11-11', allDay: true }} profile={NAMED} readOnly onChange={() => undefined} />);
         await userEvent.click(screen.getByRole('button', { name: /^When/ }));
