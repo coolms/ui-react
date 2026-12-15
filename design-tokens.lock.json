@@ -1,7 +1,7 @@
 {
   "repository": "coolms/design-tokens",
-  "tag": "v0.43.0",
-  "commit": "7fdd7be0b2ed055663de34d1cbf48402abcea908",
+  "tag": "v0.44.0",
+  "commit": "c1e36375b6e7cc9ce64b2dd66ac44467f9544bb1",
   "files": {
     "dist/coolms-tokens.css": {
       "to": "src/tokens/coolms-tokens.css",
@@ -9,7 +9,7 @@
     },
     "contract/components.json": {
       "to": "contract/components.json",
-      "sha256": "eb9f26d5f48596fe15679543f2aed110d3e5adcbe2ab576e5f94c1b93d81719e"
+      "sha256": "f0f47139ad6670d39dd92318d69001bb62f77639d2b431eeab4fa763adb3a2b7"
     },
     "contract/server-states.json": {
       "to": "contract/server-states.json",
