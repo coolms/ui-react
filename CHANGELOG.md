@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.58 (2026-12-15)
+
+The file viewer's top bar names the file alone; the contract at design-tokens v0.43.0.
+
+- `FileViewer`: Close, then the file's name, with no type badge before it, at every width. The `badge` prop is optional and ignored (deprecated). The attachment strip keeps each file's type badge.
+- The contract at design-tokens v0.43.0 (components contract 0.31.0). No token value changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.20.
+
 ## 0.1.0-alpha.57 (2026-12-15)
 
 The period field on ui-client 0.1.0-alpha.18's core, the one copy the web and the app now share.
