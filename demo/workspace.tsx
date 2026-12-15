@@ -520,17 +520,17 @@ function ViewerPage({ sub }: { readonly sub: string | undefined }): ReactNode {
     const page = <div style={{ height: '100%', overflow: 'auto', padding: 24 }}><div style={{ background: '#fff', color: '#1a2230', maxWidth: 760, minHeight: 900, margin: '0 auto', padding: 48 }}>A page of the file, drawn by its adapter.</div></div>;
     const close = { closeLabel: 'Close', onClose: () => undefined, moreLabel: 'More' };
     if (sub === 'edit') {
-        return <FileViewer {...close} name="lease-agreement-warsaw.docx" badge="DOC" editing={{ status: 'Saved 12:41', doneLabel: 'Done', onDone: () => undefined, onDirtyClose: () => undefined }}>{page}</FileViewer>;
+        return <FileViewer {...close} name="lease-agreement-warsaw.docx" editing={{ status: 'Saved 12:41', doneLabel: 'Done', onDone: () => undefined, onDirtyClose: () => undefined }}>{page}</FileViewer>;
     }
     if (sub === 'none') {
-        return <FileViewer {...close} name="archive-october.zip" badge="ZIP" actions={actions.slice(0, 1)} bar={<span>Preview not available</span>}><EmptyState title="No preview for this file" /></FileViewer>;
+        return <FileViewer {...close} name="archive-october.zip" actions={actions.slice(0, 1)} bar={<span>Preview not available</span>}><EmptyState title="No preview for this file" /></FileViewer>;
     }
     if (sub === 'set') {
         const siblings = { position: '2 of 4', index: 1, total: 4, previousLabel: 'Previous file', nextLabel: 'Next file', onPrevious: () => undefined, onNext: () => undefined };
-        return <FileViewer {...close} name="invoice-october.xlsx" badge="XLS" actions={actions} siblings={siblings} bar={zoom} strip={<><span>quote-2026.pdf</span><b>invoice-october.xlsx</b><span>site-photo.jpg</span><span>archive-october.zip</span></>}>{page}</FileViewer>;
+        return <FileViewer {...close} name="invoice-october.xlsx" actions={actions} siblings={siblings} bar={zoom} strip={<><span>quote-2026.pdf</span><b>invoice-october.xlsx</b><span>site-photo.jpg</span><span>archive-october.zip</span></>}>{page}</FileViewer>;
     }
     const thumbnails = [1, 2, 3].map((n) => <div key={n} style={{ height: 112, marginBottom: 12, background: '#fff' }} />);
-    return <FileViewer {...close} name="coolms2-adr-029-and-a-name-long-enough-to-give-way-first.pdf" badge="PDF" actions={actions} edit={{ label: 'Edit', icon: pencil, onEdit: () => undefined }} thumbnails={thumbnails} bar={zoom}>{page}</FileViewer>;
+    return <FileViewer {...close} name="coolms2-adr-029-and-a-name-long-enough-to-give-way-first.pdf" actions={actions} edit={{ label: 'Edit', icon: pencil, onEdit: () => undefined }} thumbnails={thumbnails} bar={zoom}>{page}</FileViewer>;
 }
 
 /** The file picker over a sample drive: two spaces, folders and files, a budget, and a folder that is not the person's. */

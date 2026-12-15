@@ -62,8 +62,12 @@ export type FileViewerState =
 export interface FileViewerProps {
     /** The file's name: the dialog's name, truncated where it does not fit, with the whole of it available. */
     readonly name: string;
-    /** The file type's badge. */
-    readonly badge: ReactNode;
+    /**
+     * No longer drawn: the top bar names the file alone (components contract 0.31.0). Kept so hosts that still pass it
+     * build; it is ignored.
+     * @deprecated
+     */
+    readonly badge?: ReactNode;
     readonly closeLabel: string;
     readonly onClose: () => void;
     /** Download, Print and Open separately, as the file allows, in that order. */
@@ -114,7 +118,7 @@ function drawn(element: HTMLElement): boolean {
  * inside, and returns to what opened it.
  */
 export function FileViewer(props: FileViewerProps): ReactNode {
-    const { name, badge, closeLabel, onClose, actions = [], moreLabel = 'More', edit, editing, state, siblings, bar, thumbnails, strip, onZoom, children } = props;
+    const { name, closeLabel, onClose, actions = [], moreLabel = 'More', edit, editing, state, siblings, bar, thumbnails, strip, onZoom, children } = props;
     const panel = useRef<HTMLDivElement>(null);
     const close = useRef<HTMLButtonElement>(null);
     const nameId = useId();
@@ -193,7 +197,6 @@ export function FileViewer(props: FileViewerProps): ReactNode {
                 <button ref={close} type="button" className="cms-viewer__icon" aria-label={closeLabel} onClick={askToClose}>
                     <Glyph name="close" />
                 </button>
-                <span className="cms-viewer__badge">{badge}</span>
                 <h2 className="cms-viewer__name" id={nameId} title={name}>{name}</h2>
                 {siblings !== undefined ? <span className="cms-viewer__position">{siblings.position}</span> : null}
                 <span className="cms-viewer__space" />
