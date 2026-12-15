@@ -991,7 +991,10 @@
 }
 
 /* The zooming area of a viewer: it alone takes the touch gestures (pinch, pan, double tap); the page's own zoom stays
-   everywhere else. The content is moved and scaled from its top-left corner. */
-.cms-zoom { position: relative; overflow: hidden; width: 100%; height: 100%; touch-action: none; user-select: none; }
+   everywhere else. The content is moved and scaled from its top-left corner; its text stays selectable except during a
+   gesture. */
+.cms-zoom { position: relative; overflow: hidden; width: 100%; height: 100%; touch-action: none; }
+.cms-zoom.is-gesturing { user-select: none; }
+.cms-zoom:focus-visible { outline: 2px solid var(--cms-focus-ring); outline-offset: -2px; }
 .cms-zoom__content { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 .cms-zoom.is-zoomed { cursor: grab; }

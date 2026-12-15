@@ -81,16 +81,56 @@ describe('ZoomSurface', () => {
         expect(content(container).style.transform).toContain('scale(1)');
     });
 
-    it('a trackpad pinch (a wheel with Ctrl) zooms it, and keeps the page from zooming', () => {
+    it('a trackpad pinch (a wheel with Ctrl) zooms it and keeps the page from zooming; a plain wheel with nothing to move is the page\'s', () => {
         const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        // At fit the page is shorter than its box: a plain wheel has nothing to move and is the page's.
+        const plain = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+        surface(container).dispatchEvent(plain);
+        expect(plain.defaultPrevented).toBe(false);
         const wheel = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, clientX: 200, clientY: 300, bubbles: true, cancelable: true });
         act(() => {
             surface(container).dispatchEvent(wheel);
         });
         expect(wheel.defaultPrevented).toBe(true);
         expect(content(container).style.transform).not.toContain('scale(0.5)');
-        const plain = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
-        surface(container).dispatchEvent(plain);
-        expect(plain.defaultPrevented).toBe(false);
+    });
+
+    it('a plain wheel moves a page taller than its box, and leaves the page to scroll once the content is at its edge', () => {
+        const TALL = { width: 800, height: 4000 };
+        const { container } = render(<ZoomSurface content={TALL}><p>Page</p></ZoomSurface>);
+        const up = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+        surface(container).dispatchEvent(up);
+        // At its top already: nothing to move, the page scrolls on.
+        expect(up.defaultPrevented).toBe(false);
+        const down = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+        act(() => {
+            surface(container).dispatchEvent(down);
+        });
+        expect(down.defaultPrevented).toBe(true);
+        expect(content(container).style.transform).toContain('translate(0px, -100px)');
+    });
+
+    it('takes the focus by name, and the keys move the content: a page down, to the foot, back to the top', () => {
+        const TALL = { width: 800, height: 4000 };
+        const { container } = render(<ZoomSurface content={TALL} label="Report, page 1"><p>Page</p></ZoomSurface>);
+        const el = surface(container);
+        expect(el).toHaveAttribute('tabindex', '0');
+        expect(el).toHaveAttribute('aria-label', 'Report, page 1');
+        fireEvent.keyDown(el, { key: 'PageDown' });
+        expect(content(container).style.transform).toContain(`translate(0px, -${700 * 0.9}px)`);
+        fireEvent.keyDown(el, { key: 'End' });
+        expect(content(container).style.transform).toContain(`translate(0px, -${2000 - 700}px)`);
+        fireEvent.keyDown(el, { key: 'Home' });
+        expect(content(container).style.transform).toContain('translate(0px, 0px)');
+    });
+
+    it('keeps its text selectable at rest, and holds selection only while a gesture moves it', () => {
+        const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        expect(css).not.toMatch(/\.cms-zoom \{[^}]*user-select/);
+        expect(css).toMatch(/\.cms-zoom\.is-gesturing \{[^}]*user-select: none/);
+        fireEvent.pointerDown(surface(container), { pointerId: 1, clientX: 10, clientY: 10 });
+        expect(surface(container)).toHaveClass('is-gesturing');
+        fireEvent.pointerUp(surface(container), { pointerId: 1, clientX: 10, clientY: 10 });
+        expect(surface(container)).not.toHaveClass('is-gesturing');
     });
 });
