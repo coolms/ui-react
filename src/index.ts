@@ -15,6 +15,7 @@ export { IncomingCall, CallPanel, CallBar, CALL_LABELS, type CallLabels, type In
 export { SignInLayout, SignInForm, SIGN_IN_LABELS, type SignInLabels, type SignInLayoutProps, type SignInFormProps, type SignInFeature } from './components/SignIn.js';
 export { List, ContextMenu, type ListRow, type ListProps, type MenuItem, type ContextMenuProps } from './components/Collections.js';
 export { SplitButton, type SplitButtonAction, type SplitButtonProps } from './components/SplitButton.js';
+export { PeriodField, type PeriodFieldProps, type PeriodWords } from './components/Period.js';
 export { FilterMenu, FILTER_MENU_LABELS, type FilterMenuLabels, type FilterMenuProps, type FilterOption, type ListFilter } from './components/FilterMenu.js';
 export { ListHead, type ListHeadProps } from './components/ListHead.js';
 export { PaneToolbar, type PaneToolbarAction, type PaneToolbarEntry, type PaneToolbarProps } from './components/PaneToolbar.js';

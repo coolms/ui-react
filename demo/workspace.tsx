@@ -5,6 +5,8 @@ import '../src/tokens/coolms-tokens.css';
 import '../src/kit.css';
 import './workspace.css';
 import {
+    PeriodField,
+    TextField,
     AppShell,
     Avatar,
     Badge,
@@ -40,7 +42,7 @@ import {
 } from '../src';
 
 /** The demo's pages, one per mockup, by the address's hash; the theme by `?theme=dark`. */
-type Page = 'mail' | 'chat' | 'calls' | 'signin' | 'viewer' | 'state' | 'picker' | 'notifications' | 'shell' | 'headers';
+type Page = 'mail' | 'chat' | 'calls' | 'signin' | 'viewer' | 'state' | 'picker' | 'notifications' | 'shell' | 'headers' | 'period';
 
 const RAIL: readonly RailItem[] = [
     { id: 'mail', label: 'Mail', icon: 'mail', href: '#mail', badge: { count: 12, label: '12 unread' } },
@@ -291,10 +293,44 @@ function SignInPage(): ReactNode {
     );
 }
 
+/**
+ * An event's form with its period field, the picker opened on load so the screen shows it as a person sees it. `#period/clipped`
+ * puts the form in a short box that clips and scrolls, at the foot of the screen, as a dialog's body is: the picker must still show whole.
+ */
+function PeriodPage({ sub }: { sub: string }): ReactNode {
+    const form = useRef<HTMLDivElement>(null);
+    const [title, setTitle] = useState('Partner demo');
+    const [period, setPeriod] = useState({ start: '2026-11-09T10:00:00', end: '2026-11-11T11:00:00', allDay: false });
+    useEffect(() => {
+        form.current?.querySelector<HTMLButtonElement>('.cms-period__field')?.click();
+    }, []);
+    const fields = (
+        <>
+            <TextField label="Title" value={title} onChange={setTitle} />
+            <PeriodField label="When" value={period} onChange={setPeriod} now={() => new Date('2026-11-10T09:00:00Z')}
+                profile={{ dateFormat: 'd MMM yyyy', timeFormat: '24h', timeZone: 'Europe/Berlin' }} />
+        </>
+    );
+    if (sub === 'clipped') {
+        return (
+            <main ref={form} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100vh', boxSizing: 'border-box', padding: 16 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 560, height: 180, overflow: 'auto', padding: 12, border: '1px solid var(--cms-border)', transform: 'translateZ(0)' }}>
+                    {fields}
+                </div>
+            </main>
+        );
+    }
+    return (
+        <main ref={form} style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16, maxWidth: 560 }}>
+            {fields}
+        </main>
+    );
+}
+
 /** The page and the place within it, from the address: `#mail/2` is Mail with its third message open. */
 function routeOf(hash: string): { readonly page: Page; readonly sub: string } {
     const [h = '', sub = ''] = hash.replace('#', '').split('/');
-    return { page: h === 'chat' || h === 'calls' || h === 'signin' || h === 'viewer' || h === 'state' || h === 'picker' || h === 'notifications' || h === 'shell' || h === 'headers' ? h : 'mail', sub };
+    return { page: h === 'chat' || h === 'calls' || h === 'signin' || h === 'viewer' || h === 'state' || h === 'picker' || h === 'notifications' || h === 'shell' || h === 'headers' || h === 'period' ? h : 'mail', sub };
 }
 
 /**
@@ -556,8 +592,9 @@ function Demo(): ReactNode {
             {route.page === 'notifications' ? <NotificationsPage /> : null}
             {route.page === 'shell' ? <ShellPage sub={route.sub} /> : null}
             {route.page === 'headers' ? <HeadersPage /> : null}
+            {route.page === 'period' ? <PeriodPage sub={route.sub} /> : null}
             {route.page === 'picker' ? <PickerPage sub={route.sub} /> : null}
-            {route.page === 'viewer' || route.page === 'state' || route.page === 'picker' || route.page === 'notifications' || route.page === 'shell' || route.page === 'headers' ? null : route.page === 'mail' ? <MailPage sub={route.sub} /> : route.page === 'chat' ? <ChatPage sub={route.sub} /> : route.page === 'calls' ? <CallsPage /> : <SignInPage />}
+            {route.page === 'viewer' || route.page === 'state' || route.page === 'picker' || route.page === 'notifications' || route.page === 'shell' || route.page === 'headers' || route.page === 'period' ? null : route.page === 'mail' ? <MailPage sub={route.sub} /> : route.page === 'chat' ? <ChatPage sub={route.sub} /> : route.page === 'calls' ? <CallsPage /> : <SignInPage />}
             <button type="button" className="cms-button ws-theme" aria-pressed={dark} onClick={() => setDark(d => !d)}>Dark</button>
         </>
     );
