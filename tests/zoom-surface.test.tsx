@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ZoomSurface } from '../src';
+import { createRef } from 'react';
+import { ZoomSurface, type ZoomControls } from '../src';
 import css from '../src/kit.css?raw';
 
 // jsdom lays nothing out: the surface is given a 400 by 700 box, a phone's, and an 800 wide page (fit 0.5).
@@ -145,5 +146,41 @@ describe('ZoomSurface', () => {
             surface(container).dispatchEvent(new WheelEvent('wheel', { deltaY: 1, deltaMode: 2, bubbles: true, cancelable: true }));
         });
         expect(content(container).style.transform).toContain(`translate(0px, -${48 + 700}px)`);
+    });
+
+    it('fits a picture whole: all of it in the box and centred, a small one at its own size', () => {
+        // A tall photo, 1000 by 3000, in the 400 by 700 box: whole is 700 / 3000.
+        const { container, rerender } = render(<ZoomSurface content={{ width: 1000, height: 3000 }} fit="whole"><img alt="" /></ZoomSurface>);
+        const whole = 700 / 3000;
+        expect(content(container).style.transform).toContain(`translate(${(400 - 1000 * whole) / 2}px, 0px)`);
+        expect(content(container).style.transform).toContain(`scale(${whole})`);
+        // Another picture opens afresh: a 100 by 50 icon at its own size, centred.
+        rerender(<ZoomSurface content={{ width: 100, height: 50 }} fit="whole"><img alt="" /></ZoomSurface>);
+        expect(content(container).style.transform).toBe('translate(150px, 325px) scale(1)');
+    });
+
+    it('takes the viewer bar\'s steps: in, out, actual size, fill the width, back to the fit', () => {
+        const controls = createRef<ZoomControls>();
+        const scales: number[] = [];
+        const { container } = render(
+            <ZoomSurface content={{ width: 1000, height: 3000 }} fit="whole" controls={controls} onScale={(s) => scales.push(s)}><img alt="" /></ZoomSurface>,
+        );
+        const whole = 700 / 3000;
+        const scale = () => Number(/scale\(([^)]+)\)/.exec(content(container).style.transform)![1]);
+        act(() => controls.current!.zoom('in'));
+        expect(scale()).toBeCloseTo(whole * 1.25);
+        act(() => controls.current!.zoom('out'));
+        expect(scale()).toBeCloseTo(whole);
+        act(() => controls.current!.zoom('out'));
+        expect(scale()).toBeCloseTo(whole);
+        act(() => controls.current!.zoom('actual'));
+        expect(scale()).toBe(1);
+        expect(surface(container)).toHaveClass('is-zoomed');
+        act(() => controls.current!.zoom('width'));
+        expect(scale()).toBeCloseTo(0.4);
+        act(() => controls.current!.zoom('fit'));
+        expect(scale()).toBeCloseTo(whole);
+        expect(surface(container)).not.toHaveClass('is-zoomed');
+        expect(scales.at(-1)).toBeCloseTo(whole);
     });
 });
