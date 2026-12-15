@@ -276,4 +276,12 @@ describe('FileViewer', () => {
         await userEvent.click(screen.getAllByRole('button', { name: 'Print' })[1]!);
         expect(pick).toHaveBeenCalledTimes(1);
     });
+
+    it('names the file alone in its top bar: no type badge before the name, even when a host still passes one', async () => {
+        render(<FileViewer {...base}><p>Content</p></FileViewer>);
+        const top = document.querySelector('.cms-viewer__top')!;
+        expect(top.querySelector('.cms-viewer__badge')).toBeNull();
+        expect(top.textContent).not.toContain('PDF');
+        expect(screen.getByRole('heading', { name: 'report.pdf' })).toBeInTheDocument();
+    });
 });

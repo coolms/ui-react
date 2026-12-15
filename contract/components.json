@@ -1,6 +1,6 @@
 {
   "$comment": "The components every CoolMS UI kit provides, by name, and the states each must render. A kit declares which of its components implements each entry (kit.contract.json); tools/check-kit.mjs fails when one is missing, or a state is. Names follow ui-angular's where it has one.",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "components": {
     "button": {
       "purpose": "An action. Primary, secondary, danger; an icon may lead.",
@@ -355,7 +355,7 @@
       },
       "parts": {
         "overlay": "Dark, whatever the scheme, covering the page and holding everything below. The page behind cannot be reached or scrolled while it is open",
-        "top bar": "At the left: Close, the file type's badge, the file's name (truncated, with the whole name available), and its position in its set (\"2 of 17\") where it has one. At the right, in this order: Download, Print (where the adapter can print), Open separately, then Edit, the one amber button, only with canEdit. While editing, the save status and Done take the actions' place. An adapter adds nothing here. A kit may add Fullscreen as an extra, as one more icon before Download",
+        "top bar": "At the left: Close, the file's name alone, with no type badge before it (truncated, with the whole name available), and its position in its set (\"2 of 17\") where it has one. At the right, in this order: Download, Print (where the adapter can print), Open separately, then Edit, the one amber button, only with canEdit. While editing, the save status and Done take the actions' place. An adapter adds nothing here. A kit may add Fullscreen as an extra, as one more icon before Download",
         "viewer bar": "Along the foot, centred: what this content type needs, from its adapter: previous, page and next, zoom out, zoom in, and Fit width and Fit page. It says \"Preview not available\" under no-preview. It never holds a file action",
         "content": "The adapter, filling what is left. It scrolls inside itself, and the overlay never scrolls as a document",
         "thumbnails": "For a paged file at a wide width: a rail of its pages at the left, numbered, with the current one marked. Not drawn on a phone",
@@ -384,7 +384,7 @@
         "Focus moves into the overlay on opening, onto Close unless the adapter takes it, is held inside while open, and returns to what opened it on closing. role=\"dialog\", aria-modal=\"true\", labelled by the file's name",
         "Keys: Escape closes the overlay only while viewing. While editing it belongs to the editor (its menus, its selection) and never closes the overlay. Left and Right are previous and next, only when focus is not in something that uses them, such as a text field or an adapter's own scroll. Plus, minus and 0 are zoom in, out and reset where the adapter has zoom. Every action can be reached by Tab, and has a visible focus and an accessible name, icon or not",
         "A change to the next file moves the address where the caller keeps one, and announces the new name politely",
-        "Phone, below breakpoint-md: the overlay takes the whole screen. The top bar stays on one line: Close, the badge, the name giving way first, then Edit as an amber icon where it is offered, and a menu behind ... holding every other action. Position dots above the viewer bar show the place in a set. No thumbnails and no attachment strip. The viewer bar stays, condensed to icons. Each target is at least touch-target-min; a swipe is previous and next only where the adapter has not taken the gesture, and pinch is the adapter's",
+        "Phone, below breakpoint-md: the overlay takes the whole screen. The top bar stays on one line: Close, the name giving way first, then Edit as an amber icon where it is offered, and a menu behind ... holding every other action. Position dots above the viewer bar show the place in a set. No thumbnails and no attachment strip. The viewer bar stays, condensed to icons. Each target is at least touch-target-min; a swipe is previous and next only where the adapter has not taken the gesture, and pinch is the adapter's",
         "prefers-reduced-motion: no animation between files"
       ],
       "notes": "Follows the approved mockups. Replaces the admin's separate viewers once ui-angular implements it, one viewer per step: document-viewer-angular as the adapter host, Word first; pdf-angular as the PDF adapter, keeping the sandboxed frame's guarantees; image preview in the file manager and media library; the sheet read-only view. No release of this contract until ui-react and ui-angular both implement it, as with state."

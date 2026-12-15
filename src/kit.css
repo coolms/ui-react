@@ -740,7 +740,6 @@
 .cms-viewer { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr) auto auto; background: #0e1116; color: #f4f5f7; }
 .cms-viewer:focus { outline: none; }
 .cms-viewer__top { display: flex; align-items: center; gap: var(--cms-space-2); min-width: 0; padding: 0 var(--cms-space-3); border-bottom: 1px solid #2a2f38; }
-.cms-viewer__badge { flex: none; display: inline-flex; }
 .cms-viewer__name { margin: 0; min-width: 0; font-size: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cms-viewer__position, .cms-viewer__status { flex: none; color: #a8afbb; white-space: nowrap; }
 .cms-viewer__space { flex: 1 1 0; min-width: 0; }
