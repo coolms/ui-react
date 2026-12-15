@@ -1,0 +1,96 @@
+import { act, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZoomSurface } from '../src';
+import css from '../src/kit.css?raw';
+
+// jsdom lays nothing out: the surface is given a 400 by 700 box, a phone's, and an 800 wide page (fit 0.5).
+const PAGE = { width: 800, height: 1131 };
+// jsdom has no PointerEvent: one with the pointer's id, as the browser's.
+class TestPointerEvent extends MouseEvent {
+    readonly pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+    }
+}
+let now = 0;
+let restore: (() => void)[] = [];
+beforeEach(() => {
+    vi.stubGlobal('PointerEvent', TestPointerEvent);
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    restore.push(() => vi.unstubAllGlobals(), () => vi.restoreAllMocks());
+    for (const [prop, value] of [['clientWidth', 400], ['clientHeight', 700]] as const) {
+        const before = Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
+        Object.defineProperty(HTMLElement.prototype, prop, { configurable: true, get: () => value });
+        restore.push(() => (before === undefined ? delete (HTMLElement.prototype as unknown as Record<string, unknown>)[prop] : Object.defineProperty(HTMLElement.prototype, prop, before)));
+    }
+});
+afterEach(() => {
+    restore.forEach((r) => r());
+    restore = [];
+});
+
+const content = (container: HTMLElement) => container.querySelector<HTMLElement>('.cms-zoom__content')!;
+const surface = (container: HTMLElement) => container.querySelector<HTMLElement>('.cms-zoom')!;
+const tap = (el: HTMLElement, x: number, y: number, at: number, id = 1) => {
+    now = at;
+    fireEvent.pointerDown(el, { pointerId: id, clientX: x, clientY: y });
+    now = at + 10;
+    fireEvent.pointerUp(el, { pointerId: id, clientX: x, clientY: y });
+};
+
+describe('ZoomSurface', () => {
+    it('opens at fit-to-width, and takes the touch gestures on its own area only', () => {
+        const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        expect(content(container).style.transform).toContain('scale(0.5)');
+        expect(css).toMatch(/\.cms-zoom \{[^}]*touch-action: none/);
+        expect(css).not.toMatch(/(html|body|:root)[^{]*\{[^}]*touch-action/);
+    });
+
+    it('a double tap zooms to twice fit at the point, says it is zoomed, and another goes back', () => {
+        const onZoomed = vi.fn();
+        const { container } = render(<ZoomSurface content={PAGE} onZoomed={onZoomed}><p>Page</p></ZoomSurface>);
+        tap(surface(container), 100, 100, 1000);
+        tap(surface(container), 100, 100, 1100);
+        expect(content(container).style.transform).toContain('scale(1)');
+        expect(onZoomed).toHaveBeenLastCalledWith(true);
+        // Zoomed, it holds the fingers: the viewer's swipe between files waits.
+        expect(surface(container)).toHaveAttribute('data-viewer-gestures');
+        tap(surface(container), 100, 100, 2000);
+        tap(surface(container), 100, 100, 2100);
+        expect(content(container).style.transform).toContain('scale(0.5)');
+        expect(onZoomed).toHaveBeenLastCalledWith(false);
+        expect(surface(container)).not.toHaveAttribute('data-viewer-gestures');
+    });
+
+    it('two taps far apart in time are not a double tap', () => {
+        const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        tap(surface(container), 100, 100, 1000);
+        tap(surface(container), 100, 100, 1600);
+        expect(content(container).style.transform).toContain('scale(0.5)');
+    });
+
+    it('two fingers moving apart pinch it larger', () => {
+        const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        const el = surface(container);
+        fireEvent.pointerDown(el, { pointerId: 1, clientX: 150, clientY: 300 });
+        fireEvent.pointerDown(el, { pointerId: 2, clientX: 250, clientY: 300 });
+        fireEvent.pointerMove(el, { pointerId: 2, clientX: 350, clientY: 300 });
+        fireEvent.pointerUp(el, { pointerId: 2, clientX: 350, clientY: 300 });
+        fireEvent.pointerUp(el, { pointerId: 1, clientX: 150, clientY: 300 });
+        expect(content(container).style.transform).toContain('scale(1)');
+    });
+
+    it('a trackpad pinch (a wheel with Ctrl) zooms it, and keeps the page from zooming', () => {
+        const { container } = render(<ZoomSurface content={PAGE}><p>Page</p></ZoomSurface>);
+        const wheel = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, clientX: 200, clientY: 300, bubbles: true, cancelable: true });
+        act(() => {
+            surface(container).dispatchEvent(wheel);
+        });
+        expect(wheel.defaultPrevented).toBe(true);
+        expect(content(container).style.transform).not.toContain('scale(0.5)');
+        const plain = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+        surface(container).dispatchEvent(plain);
+        expect(plain.defaultPrevented).toBe(false);
+    });
+});
