@@ -20,6 +20,8 @@ export interface ZoomSurfaceProps {
 
 /** How far an arrow key moves the content, in the box's pixels; PageUp and PageDown move most of a box. */
 const KEY_STEP = 40;
+/** A wheel's line, in pixels, for a wheel that counts in lines. */
+const LINE_PX = 16;
 
 /**
  * The area of a viewer that zooms: pinch and pan act on its content alone, and a double tap goes between fit-to-width
@@ -68,7 +70,9 @@ export function ZoomSurface({ content, children, onZoomed, onScale, className, l
                 return;
             }
             const was = current.current;
-            const next = pan(was, -event.deltaX, -event.deltaY);
+            // A wheel that counts in lines (Firefox's mouse) or pages, turned into the box's pixels.
+            const unit = event.deltaMode === 1 ? LINE_PX : event.deltaMode === 2 ? was.box.height : 1;
+            const next = pan(was, -event.deltaX * unit, -event.deltaY * unit);
             if (next.x === was.x && next.y === was.y) return;
             event.preventDefault();
             current.current = next;

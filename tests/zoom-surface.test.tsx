@@ -133,4 +133,17 @@ describe('ZoomSurface', () => {
         fireEvent.pointerUp(surface(container), { pointerId: 1, clientX: 10, clientY: 10 });
         expect(surface(container)).not.toHaveClass('is-gesturing');
     });
+
+    it('a wheel that counts in lines moves as far as one in pixels would, and one in pages by the box', () => {
+        const TALL = { width: 800, height: 4000 };
+        const { container } = render(<ZoomSurface content={TALL}><p>Page</p></ZoomSurface>);
+        act(() => {
+            surface(container).dispatchEvent(new WheelEvent('wheel', { deltaY: 3, deltaMode: 1, bubbles: true, cancelable: true }));
+        });
+        expect(content(container).style.transform).toContain('translate(0px, -48px)');
+        act(() => {
+            surface(container).dispatchEvent(new WheelEvent('wheel', { deltaY: 1, deltaMode: 2, bubbles: true, cancelable: true }));
+        });
+        expect(content(container).style.transform).toContain(`translate(0px, -${48 + 700}px)`);
+    });
 });
