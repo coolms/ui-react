@@ -2,6 +2,16 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.60 (2026-12-15)
+
+`ZoomSurface` fits a picture whole and takes the viewer bar's zoom steps, on ui-client 0.1.0-alpha.22; the contract at design-tokens v0.45.0.
+
+- `fit`: 'width' (the default, unchanged) fills the box's width, for a document page; 'whole' shows all of a picture and never enlarges it past its own size.
+- `controls` (`ZoomControls`): `zoom('in' | 'out' | 'actual' | 'width' | 'fit')` on the same zoom as the gestures, a step of `ZOOM_STEP` (1.25) about the box's centre, kept between the fit and the largest; `onScale` reports each change.
+- Another content or another fit opens afresh at its fit; the same content keeps its view across a resize.
+- The contract at design-tokens v0.45.0 (components contract 0.33.0, the fit per content). No token value changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.22.
+
 ## 0.1.0-alpha.59 (2026-12-15)
 
 `ZoomSurface`: pinch, pan and double tap on a viewer's content alone, on ui-client 0.1.0-alpha.21's zoom core; the contract at design-tokens v0.44.0.
