@@ -2,6 +2,15 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.56 (2026-12-15)
+
+The period field, on ui-client 0.1.0-alpha.16's period core; the contract at design-tokens v0.42.0.
+
+- `PeriodField`: one field for when something happens, in place of a first and last day and their times. It reads the period in the person's profile formats ("9-11 Nov 2026", "9 Nov, 10:00 → 11 Nov, 11:00"), never the device's locale, and speaks it apart ("9 to 11 Nov 2026"). Pressing it opens one picker, drawn in the page's body and placed against the field (above it when there is no room below; a sheet at the foot on a phone): the first and last day on one month's grid, walked by the arrows, PageUp/PageDown, Home/End, Enter and Space; All day as a switch; the start and end times beside, typed in the profile's 12 or 24 hour form. A refused time or an end before its start is said in a sentence, and Done then chooses nothing. Escape and a press outside cancel with the value unchanged.
+- `Toggle` is a 44px target on a touch screen: its button grows, transparent, and its track is drawn as before.
+- The contract and tokens at design-tokens v0.42.0 (components contract 0.30.0: `period-field`). No token value changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.16 (the period core).
+
 ## 0.1.0-alpha.55 (2026-12-14)
 
 The split button, on ui-client 0.1.0-alpha.12's core; the contract at design-tokens v0.41.0.
