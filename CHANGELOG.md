@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.57 (2026-12-15)
+
+The period field on ui-client 0.1.0-alpha.18's core, the one copy the web and the app now share.
+
+- `PeriodField` takes the profile's words as the core does: `words.to` joins a numeric profile's two ends ("2026-11-09 to 2026-11-11", no arrow) and `words.months` names the months; a moved start keeps the period's length.
+- The README's table of components names the period field and its states.
+- `@coolms/ui-client` moves to 0.1.0-alpha.18.
+
 ## 0.1.0-alpha.56 (2026-12-15)
 
 The period field, on ui-client 0.1.0-alpha.16's period core; the contract at design-tokens v0.42.0.
