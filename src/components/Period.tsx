@@ -57,6 +57,8 @@ export interface PeriodFieldProps {
     readonly error?: ReactNode;
     readonly disabled?: boolean;
     readonly readOnly?: boolean;
+    /** The day an empty field's picker opens on (an event's start); today in the person's zone when not given. */
+    readonly opensOn?: string;
     /** Whether the period may be all day; the toggle is not offered when false. */
     readonly allDayChoice?: boolean;
     readonly words?: Partial<PeriodWords>;
@@ -70,7 +72,7 @@ export interface PeriodFieldProps {
  * formats. Pressing it opens one picker: the first and last day on one calendar, the times beside them unless all day.
  * Every rule is the period core's in @coolms/ui-client; this draws it.
  */
-export function PeriodField({ label, value, onChange, profile, help, error, disabled, readOnly, allDayChoice = true, words, now = () => new Date(), name }: PeriodFieldProps): ReactNode {
+export function PeriodField({ label, value, onChange, profile, help, error, disabled, readOnly, allDayChoice = true, words, now = () => new Date(), name, opensOn }: PeriodFieldProps): ReactNode {
     const w: PeriodWords = { ...ENGLISH, ...words };
     const id = useId();
     const [picker, setPicker] = useState<PickerState | null>(null);
@@ -100,7 +102,7 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
                 aria-invalid={error != null || undefined}
                 aria-describedby={describedBy}
                 disabled={disabled}
-                onClick={() => { if (readOnly !== true) setPicker(was => (was === null ? openPicker(value) : null)); }}
+                onClick={() => { if (readOnly !== true) setPicker(was => (was === null ? openPicker(value, opensOn ?? todayIn(profile.timeZone, now())) : null)); }}
             >
                 <span aria-hidden="true">{text === '' ? w.empty : text}</span>
                 <span className="cms-period__spoken" id={`${id}-value`}>{text === '' ? w.empty : spoken}</span>
@@ -136,6 +138,40 @@ export function PeriodField({ label, value, onChange, profile, help, error, disa
 /** Below the tablet breakpoint the picker is a sheet at the foot of the screen. */
 const PHONE = '(max-width: 599.98px)';
 
+/**
+ * Where a picker's panel stands: drawn in the page's body, so no box that clips or scrolls around its button cuts it;
+ * under the button, its start on the button's, kept inside the viewport and above the button when there is no room
+ * below. On a phone, a sheet at the foot of the screen (CSS). Placed again on a resize, a scroll, or a change in `again`.
+ */
+export function usePanelPlace(anchor: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, again: readonly unknown[]): { x: number; y: number } | 'sheet' | null {
+    const [pos, setPos] = useState<{ x: number; y: number } | 'sheet' | null>(null);
+    useLayoutEffect(() => {
+        const place = (): void => {
+            if (window.matchMedia?.(PHONE).matches === true) {
+                setPos('sheet');
+                return;
+            }
+            const box = anchor.current?.getBoundingClientRect();
+            const el = panel.current;
+            if (box === undefined || el === null) return;
+            const w = el.offsetWidth;
+            const h = el.offsetHeight;
+            const below = box.bottom + 4;
+            const y = below + h > window.innerHeight && box.top - 4 - h >= 0 ? box.top - 4 - h : below;
+            setPos({ x: Math.max(0, Math.min(box.left, window.innerWidth - w)), y: Math.max(0, Math.min(y, window.innerHeight - h)) });
+        };
+        place();
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, true);
+        return () => {
+            window.removeEventListener('resize', place);
+            window.removeEventListener('scroll', place, true);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [anchor, ...again]);
+    return pos;
+}
+
 function PeriodPicker({ anchor, state, onState, label, profile, words, today, allDayChoice, onDone, onCancel }: {
     anchor: RefObject<HTMLButtonElement | null>;
     state: PickerState;
@@ -161,33 +197,7 @@ function PeriodPicker({ anchor, state, onState, label, profile, words, today, al
     useEffect(() => {
         if (moved) grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     }, [state.focus, moved]);
-    // Drawn in the page's body, so no box that clips or scrolls around the field cuts it: under the field, its start on
-    // the field's, kept inside the viewport and above the field when there is no room below. On a phone, a sheet at the
-    // foot of the screen (CSS), in the body too, so no transformed box around the field moves it.
-    const [pos, setPos] = useState<{ x: number; y: number } | 'sheet' | null>(null);
-    useLayoutEffect(() => {
-        const place = (): void => {
-            if (window.matchMedia?.(PHONE).matches === true) {
-                setPos('sheet');
-                return;
-            }
-            const box = anchor.current?.getBoundingClientRect();
-            const el = panel.current;
-            if (box === undefined || el === null) return;
-            const w = el.offsetWidth;
-            const h = el.offsetHeight;
-            const below = box.bottom + 4;
-            const y = below + h > window.innerHeight && box.top - 4 - h >= 0 ? box.top - 4 - h : below;
-            setPos({ x: Math.max(0, Math.min(box.left, window.innerWidth - w)), y: Math.max(0, Math.min(y, window.innerHeight - h)) });
-        };
-        place();
-        window.addEventListener('resize', place);
-        window.addEventListener('scroll', place, true);
-        return () => {
-            window.removeEventListener('resize', place);
-            window.removeEventListener('scroll', place, true);
-        };
-    }, [anchor, state.allDay, state.month]);
+    const pos = usePanelPlace(anchor, panel, [state.allDay, state.month]);
 
     useEffect(() => {
         panel.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();

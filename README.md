@@ -56,6 +56,7 @@ Every component of `contract/components.json`, each rendering every state the co
 | context-menu | `ContextMenu` | open, item-danger, item-locked, item-refused |
 | split-button | `SplitButton` | default, with-menu, open, primary-refused, item-refused, busy |
 | period-field | `PeriodField` | default, empty, open, choosing-end, timed, all-day, refused, invalid, read-only, disabled |
+| day-chooser | `DayChooser` | default, open, reading, offered, none-offered, disabled |
 
 `elevation-required` is not offered: this kit's clients never elevate, so an action the server answers `elevate` is
 not offered at all.

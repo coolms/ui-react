@@ -22,6 +22,7 @@
     "context-menu": { "implementedBy": "ContextMenu", "states": ["open", "item-danger", "item-locked", "item-refused", "item-disabled"] },
     "split-button": { "implementedBy": "SplitButton", "states": ["default", "with-menu", "open", "primary-refused", "item-refused", "busy"] },
     "period-field": { "implementedBy": "PeriodField", "states": ["default", "empty", "open", "choosing-end", "timed", "all-day", "refused", "invalid", "read-only", "disabled"] },
+    "day-chooser": { "implementedBy": "DayChooser", "states": ["default", "open", "reading", "offered", "none-offered", "disabled"] },
     "file-viewer": { "implementedBy": "FileViewer", "states": ["loading", "error", "no-preview", "editing", "editing-closing", "editing-conflict", "with-edit", "with-siblings", "with-thumbnails", "with-attachment-strip", "phone"] },
     "file-picker": { "implementedBy": "FilePicker", "states": ["loading", "empty", "error", "denied", "with-selection", "with-budget", "over-budget", "disabled-entry", "paging", "phone"] },
     "notification": { "implementedBy": "Notification", "states": ["unread", "read", "collapsed", "expanded", "with-action", "row-action"] },

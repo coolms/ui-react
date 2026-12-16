@@ -982,6 +982,14 @@
 .cms-period__time .cms-input { box-sizing: border-box; width: 100%; min-width: 0; }
 .cms-period__time.is-invalid .cms-input { border-color: var(--cms-danger); }
 .cms-period__refusal { margin: 0; color: var(--cms-danger-text); }
+/* The day chooser: one button, its calendar the period picker's. An offered day is marked (the selected tint and a
+   heavier weight); any other is muted and takes no press. */
+.cms-day-chooser { display: inline-flex; align-items: center; gap: var(--cms-space-2); }
+.cms-period__day.is-offered { background: var(--cms-selected-light); font-weight: 600; }
+.cms-period__day.is-offered:hover { background: var(--cms-selected); color: var(--cms-selected-fg); }
+.cms-period__day.is-unoffered { color: var(--cms-text-muted); cursor: default; }
+.cms-period__day.is-unoffered:hover { background: none; }
+.cms-day-chooser__note { margin: 0; color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
 .cms-period__foot { display: flex; justify-content: flex-end; gap: var(--cms-space-2); }
 /* On a phone the picker takes the width of the screen under the field. */
 @media (max-width: 599.98px) {
