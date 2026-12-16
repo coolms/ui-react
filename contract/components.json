@@ -1,6 +1,6 @@
 {
   "$comment": "The components every CoolMS UI kit provides, by name, and the states each must render. A kit declares which of its components implements each entry (kit.contract.json); tools/check-kit.mjs fails when one is missing, or a state is. Names follow ui-angular's where it has one.",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "components": {
     "button": {
       "purpose": "An action. Primary, secondary, danger; an icon may lead.",
@@ -293,8 +293,28 @@
         "The field is a button with aria-haspopup=\"dialog\" and aria-expanded; its accessible name is its label and the period spoken (\"9 to 11 Nov 2026\"), with no arrow or bare dash.",
         "The picker is one month, weeks from Monday, as a grid: a first press chooses the first day, a second the last (an earlier one swaps them); while the last is chosen the hovered or focused day shows the range. Today is marked in the person's zone (aria-current=\"date\").",
         "Keys: arrows move a day or a week, PageUp and PageDown a month, Home and End to the week's ends, the shown month following; Enter or Space chooses the focused day. Escape and a press outside cancel with the value unchanged and the focus back on the field.",
+        "An empty field's picker opens on the month of the day the host gives (an event's start), else on today in the person's zone: never on a day zero.",
         "Times are typed in the profile's form beside the calendar unless all day. A time that is not one is refused at its own end, in a sentence, until that end is put right; an end before its start is refused. While refused, Done stays pressable with aria-disabled=\"true\" and the reason shown, and chooses nothing.",
         "Done gives the value and closes the picker with the focus on the field. Read-only: the period is shown and nothing opens."
+      ]
+    },
+    "day-chooser": {
+      "purpose": "One button that chooses one day from those offered, for a list of days such as the dates a repeating event skips: pressing it opens a one-month calendar with the offered days marked, and pressing one adds it. The days offered come from the host (for a series, the server's answer for the month shown), never from the kit; the calendar's state is the period core of @coolms/ui-client.",
+      "states": [
+        "default",
+        "open",
+        "reading",
+        "offered",
+        "none-offered",
+        "disabled"
+      ],
+      "behaviour": [
+        "The button names what it does (\"Skip a date\") and has aria-haspopup=\"dialog\" and aria-expanded; there is no field beside it.",
+        "The calendar opens on the month of the day the host gives (an event's start), else on today in the person's zone; weeks from Monday, today marked (aria-current=\"date\").",
+        "The host gives the days offered for each month shown, asked again on every move to another month; while they are read the calendar says so and offers none.",
+        "An offered day is marked; any other day is shown but cannot be chosen (aria-disabled=\"true\"), by a press or the keyboard. A month with none offered says so.",
+        "Pressing an offered day (or Enter or Space on it) chooses it: the calendar closes, the host adds the day, and the focus goes back to the button. Keys move as in the period field's calendar; Escape and a press outside close it with nothing chosen.",
+        "Disabled: the button cannot be pressed; nothing opens."
       ]
     },
     "state": {
