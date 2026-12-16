@@ -66,6 +66,23 @@ describe('DayChooser', () => {
         expect(screen.getByRole('status')).toHaveTextContent('No day to choose this month.');
     });
 
+    it('says the days could not be read when the host cannot read them, never that there are none, and only for that month', async () => {
+        const offered = vi.fn(async (month: string) => {
+            if (month === '2026-12') throw new Error('the preview answered 503');
+            return JANUARY;
+        });
+        render(<DayChooser label="Skip a date" offered={offered} onChoose={() => undefined} profile={PROFILE} opensOn="2026-12-15" now={NOW} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Skip a date' }));
+        await settle();
+        expect(screen.getByRole('status')).toHaveTextContent('The days could not be read.');
+        expect(screen.queryByText('No day to choose this month.')).toBeNull();
+        expect(day('2026-12-20')).toHaveAttribute('aria-disabled', 'true');
+        fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+        await settle();
+        expect(screen.queryByRole('status')).toBeNull();
+        expect(day('2027-01-05')).toHaveClass('is-offered');
+    });
+
     it('opens on today in the person\'s zone when no day is given, and closes on Escape with nothing chosen', async () => {
         const onChoose = vi.fn();
         render(<DayChooser label="Skip a date" offered={async () => new Set()} onChoose={onChoose} profile={PROFILE} now={NOW} />);

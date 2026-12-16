@@ -17,6 +17,8 @@ export interface DayChooserWords {
     readonly reading: string;
     /** Said when the month shown offers no day. */
     readonly noneOffered: string;
+    /** Said when the days of the month shown could not be read: not that there are none. */
+    readonly unreadable: string;
 }
 
 const ENGLISH: DayChooserWords = {
@@ -26,6 +28,7 @@ const ENGLISH: DayChooserWords = {
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     reading: 'Reading the days…',
     noneOffered: 'No day to choose this month.',
+    unreadable: 'The days could not be read.',
 };
 
 export interface DayChooserProps {
@@ -109,6 +112,8 @@ function DayChooserPanel({ anchor, label, words, offered, opensOn, today, onChoo
     // No day is offered until the host says which: a month is read before any of it can be chosen.
     const [state, setState] = useState<PickerState>(() => openPicker({ start: '', end: '', allDay: true }, opensOn, new Set()));
     const [reading, setReading] = useState(true);
+    // The month whose days could not be read, if the one shown: a later month that reads says nothing of it.
+    const [failed, setFailed] = useState<string | null>(null);
     const [moved, setMoved] = useState(false);
     const pos = usePanelPlace(anchor, panel, [state.month, reading]);
 
@@ -125,6 +130,7 @@ function DayChooserPanel({ anchor, label, words, offered, opensOn, today, onChoo
             },
             () => {
                 if (!current) return;
+                setFailed(state.month);
                 setReading(false);
             },
         );
@@ -158,7 +164,8 @@ function DayChooserPanel({ anchor, label, words, offered, opensOn, today, onChoo
     const send = (event: Parameters<typeof pickerReduce>[1]): void => setState((was) => pickerReduce(was, event));
     const weeks = pickerMonth(state, today);
     const month = `${words.months[parseInt(state.month.slice(5, 7), 10) - 1] ?? ''} ${state.month.slice(0, 4)}`;
-    const none = !reading && !weeks.flat().some((day) => day.inMonth && day.offered);
+    const unread = !reading && failed === state.month;
+    const none = !reading && !unread && !weeks.flat().some((day) => day.inMonth && day.offered);
 
     const onKey = (event: KeyboardEvent<HTMLElement>): void => {
         if (event.key === 'Escape') {
@@ -222,6 +229,7 @@ function DayChooserPanel({ anchor, label, words, offered, opensOn, today, onChoo
                 </tbody>
             </table>
             {reading ? <p className="cms-day-chooser__note" role="status">{words.reading}</p> : null}
+            {unread ? <p className="cms-day-chooser__note" role="status">{words.unreadable}</p> : null}
             {none ? <p className="cms-day-chooser__note" role="status">{words.noneOffered}</p> : null}
         </div>,
         document.body,
