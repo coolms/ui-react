@@ -2,6 +2,17 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.61 (2026-12-16)
+
+`DayChooser`, one button that adds one of the offered days; an empty `PeriodField` opens near the host's day; on ui-client 0.1.0-alpha.23; the contract at design-tokens v0.46.0.
+
+- `DayChooser` (new): a button the host names ("Skip a date") that opens the period picker's one-month calendar on `opensOn`, else today in the person's zone. The host's `offered(month)` gives the days for each month shown, asked again on every month move; while reading it says so and offers none; a month it cannot read says the days could not be read, never that there are none. Offered days are marked, the others refused by a press and the keyboard. Pressing an offered day calls `onChoose`, closes, and returns the focus to the button.
+- `PeriodField`: `opensOn`; an empty field's picker opens on that day's month, else today in the person's zone, never on 1970.
+- The pickers' panel placement is one shared hook.
+- semver 6.3.1 to 6.3.2 in the lockfile (an advisory, moderate).
+- The contract at design-tokens v0.46.0 (components contract 0.34.0). No token value changes.
+- `@coolms/ui-client` moves to 0.1.0-alpha.23.
+
 ## 0.1.0-alpha.60 (2026-12-15)
 
 `ZoomSurface` fits a picture whole and takes the viewer bar's zoom steps, on ui-client 0.1.0-alpha.22; the contract at design-tokens v0.45.0.
