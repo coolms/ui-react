@@ -121,6 +121,7 @@ function DayChooserPanel({ anchor, label, words, offered, opensOn, today, onChoo
     useEffect(() => {
         let current = true;
         setReading(true);
+        setFailed(null);
         setState((was) => pickerOffered(was, new Set()));
         offered(state.month).then(
             (days) => {
