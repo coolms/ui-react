@@ -2,6 +2,12 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.64 (2026-12-17)
+
+The colours of file kinds.
+
+- The tokens at design-tokens v0.47.0: `--cms-filetype-word`, `--cms-filetype-spreadsheet`, `--cms-filetype-presentation` and `--cms-filetype-pdf`, light and dark. No other token's value changes.
+
 ## 0.1.0-alpha.63 (2026-12-17)
 
 A chat `Composer` can hold the caller's own field.
