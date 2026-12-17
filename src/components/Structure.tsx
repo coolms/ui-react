@@ -1,3 +1,4 @@
+import { initialsOf } from '@coolms/ui-client';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cx, Glyph } from './internal.js';
 import { Icon } from './Icon.js';
@@ -127,9 +128,11 @@ export interface AvatarProps {
     readonly placeholder?: boolean;
     /**
      * The host's words for a person with no name to show (no name given, or one the viewer may not read), the same label
-     * its lists use ("No name"): the accessible name when `name` is blank. "?" when left out. The avatar still shows "?".
+     * its lists use ("No name"): the accessible name when `name` is blank. "?" when left out.
      */
     readonly unnamedLabel?: string;
+    /** The person's email address: their initials come from it where `name` gives none. It is never shown or said. */
+    readonly address?: string | null;
     readonly size?: number;
     /** What the tint is chosen from: an id that stays the same (a user's, a conversation's). The name when left out. */
     readonly tintSeed?: string;
@@ -137,19 +140,6 @@ export interface AvatarProps {
 
 export type AvatarPresence = 'online' | 'away' | 'busy' | 'offline';
 export type AvatarConnection = 'connected' | 'reconnecting' | 'offline';
-
-/**
- * Up to two initials from a name: "Ada Lovelace" -> "AL", "ada" -> "A". A sender named for the service that sent on
- * their behalf keeps their own: "Valentina Zagnetova via LinkedIn" -> "VZ".
- */
-export function initialsOf(name: string): string {
-    // Only a lowercase "via", as relays write it: a name with "Via" in it ("Maria Via Rossi") keeps every part.
-    const words = name.trim().replace(/\s+via\s+\S.*$/, '').split(/\s+/).filter(Boolean);
-    // A word's first letter or digit: a name in quotes ("'Anna Kowalska'") gives AK, not 'K.
-    const first = (word: string | undefined) => word?.match(/[\p{L}\p{N}]/u)?.[0];
-    const letters = words.length > 1 ? [first(words[0]), first(words[words.length - 1])] : [first(words[0])];
-    return letters.filter(Boolean).join('').toUpperCase();
-}
 
 /** Which of the six avatar tints a name takes: the same name always the same tint. */
 export function tintOf(name: string): number {
@@ -161,10 +151,10 @@ export function tintOf(name: string): number {
 }
 
 /** A person or an account, by picture or initials (contract component `avatar`: picture, initials, presence). */
-export function Avatar({ name, pictureUrl, presence, connection, deleted = false, placeholder = false, size = 32, tintSeed, unnamedLabel }: AvatarProps): ReactNode {
+export function Avatar({ name, pictureUrl, presence, connection, deleted = false, placeholder = false, size = 32, tintSeed, unnamedLabel, address = null }: AvatarProps): ReactNode {
     const neutral = deleted || placeholder;
-    // No letter to show (no name, or one of signs only) is "?": never a letter of an id passed for a name.
-    const initials = initialsOf(name) || '?';
+    // No letter to show, in the name or the address, is the plain person icon: never a letter of an id passed for a name.
+    const initials = initialsOf(name, address);
     const named = name.trim() === '' ? (unnamedLabel?.trim() || '?') : name;
     // The dot: the live connection on one's own avatar, else presence; busy is drawn as away.
     const dot = connection !== undefined ? `is-${connection.state === 'offline' ? 'disconnected' : connection.state}` : presence === undefined ? null : `is-${presence === 'busy' ? 'away' : presence}`;
@@ -177,7 +167,7 @@ export function Avatar({ name, pictureUrl, presence, connection, deleted = false
             aria-label={said}
             {...(connection === undefined ? {} : { title: connection.label })}
         >
-            {neutral ? <Icon name="user" size={Math.round(size * 0.6)} />
+            {neutral || (!pictureUrl && initials === '') ? <Icon name="user" size={Math.round(size * 0.6)} />
                 : pictureUrl ? <img src={pictureUrl} alt="" className="cms-avatar__picture" />
                 : <span aria-hidden="true">{initials}</span>}
             {dot === null ? null : <span className={cx('cms-avatar__presence', dot)} aria-hidden="true" />}
