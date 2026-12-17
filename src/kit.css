@@ -656,6 +656,9 @@
 /* A message input has no ring: while its text has the focus, its edge is the stronger one, at its own width. In a reply
    the edge is the box's. Forced colours draw the outline. A button beside it keeps its ring. */
 .cms-composer__input:focus { border-color: var(--cms-border-input-focus); outline: 2px solid transparent; }
+/* The caller's own field in the box: the box scrolls it, and takes the focus's look from what is inside. */
+.cms-composer__input--own { overflow-y: auto; overflow-wrap: anywhere; }
+.cms-composer__input--own:focus-within { border-color: var(--cms-border-input-focus); }
 .cms-composer--reply .cms-composer__input:focus { border-color: transparent; }
 .cms-composer--reply:has(.cms-composer__input:focus) { border-color: var(--cms-border-input-focus); }
 .cms-composer__send-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--cms-radius-control); background: var(--cms-accent); color: var(--cms-accent-fg); cursor: pointer; }

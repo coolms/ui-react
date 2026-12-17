@@ -336,6 +336,16 @@ describe('Composer', () => {
         expect(sent).toHaveBeenCalledExactlyOnceWith('Hello\nthere');
     });
 
+    it('draws the caller\'s own field in its box, no text box or label of its own, and Send as before', () => {
+        const sent = vi.fn();
+        render(<Composer label="Message Anna" value="<p>Hello</p>" onChange={() => undefined} onSend={sent} canSend maxRows={8} field={<div role="textbox" aria-label="Message Anna" contentEditable suppressContentEditableWarning>Hello</div>} />);
+        const own = screen.getByRole('textbox', { name: 'Message Anna' });
+        expect(own.parentElement).toHaveClass('cms-composer__input', 'cms-composer__input--own');
+        expect(own.closest('form')!.querySelectorAll('textarea, label')).toHaveLength(0);
+        fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+        expect(sent).toHaveBeenCalledOnce();
+    });
+
     it('with Send in the field, draws it there only while there is something to send', async () => {
         const sent = vi.fn();
         render(<Chat sent={sent} sendInField leading={<button type="button">Add</button>} />);
