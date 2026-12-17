@@ -457,9 +457,10 @@ export interface ComposerProps {
     /** What Send says under the pointer, its key for one ("Send (Ctrl+Enter)"); its name stays `sendLabel`. */
     readonly sendTitle?: string;
     /**
-     * The caller's own field in place of the text box, an editor for one. It writes `value`, hears its own keys, has its
-     * own name and calls `onSend`; the composer gives it the box, grows with it to `maxRows`, then scrolls it. With it
-     * `placeholder`, `inputRef` and `enterSends` say nothing.
+     * A chat composer's own field in place of its text box, an editor for one; a reply box keeps its text box. The field
+     * writes `value`, hears its own keys, has its own name and calls `onSend`; the composer gives it the box, grows with it
+     * to `maxRows`, then scrolls it. With it `placeholder`, `inputRef` and `enterSends` say nothing. A caller whose `value`
+     * is markup passes `canSend`: an empty editor's value is not an empty text.
      */
     readonly field?: ReactNode;
 }
@@ -471,8 +472,9 @@ export interface ComposerProps {
  * (Chinese, Japanese, Korean...) belongs to the composition and never sends. A chat field grows with what is written,
  * by its measured height, to `maxRows`, then scrolls.
  */
-export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className, maxRows = COMPOSER_MAX_ROWS, sendInField = false, enterSends = variant === 'chat', sendTitle, field: own }: ComposerProps): ReactNode {
+export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className, maxRows = COMPOSER_MAX_ROWS, sendInField = false, enterSends = variant === 'chat', sendTitle, field: given }: ComposerProps): ReactNode {
     const id = useId();
+    const own = variant === 'chat' ? given : undefined;
     const sendable = !disabled && (canSend ?? offersSend({ text: value }));
     const field = useRef<HTMLTextAreaElement | null>(null);
     const holdField = (el: HTMLTextAreaElement | null) => {
@@ -528,7 +530,7 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
     );
     return (
         <form className={cx('cms-composer', `cms-composer--${variant}`, sendInField && variant === 'chat' && 'cms-composer--send-in-field', className)} onSubmit={submit}>
-            {own !== undefined && variant === 'chat' ? null : <label htmlFor={id} className={variant === 'reply' ? 'cms-composer__title' : 'cms-visually-hidden'}>{label}</label>}
+            {own !== undefined ? null : <label htmlFor={id} className={variant === 'reply' ? 'cms-composer__title' : 'cms-visually-hidden'}>{label}</label>}
             {children}
             {variant === 'chat' ? leading : null}
             {variant === 'chat' ? attach : null}

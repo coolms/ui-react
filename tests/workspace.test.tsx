@@ -346,6 +346,12 @@ describe('Composer', () => {
         expect(sent).toHaveBeenCalledOnce();
     });
 
+    it('a reply box keeps its text box and title', () => {
+        render(<Chat variant="reply" field={<span>an editor</span>} />);
+        expect(screen.getByLabelText('Message Anna').tagName).toBe('TEXTAREA');
+        expect(screen.queryByText('an editor')).toBeNull();
+    });
+
     it('with Send in the field, draws it there only while there is something to send', async () => {
         const sent = vi.fn();
         render(<Chat sent={sent} sendInField leading={<button type="button">Add</button>} />);
