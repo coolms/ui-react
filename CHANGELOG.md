@@ -2,7 +2,9 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.63 (2026-12-17)
+
+A chat `Composer` can hold the caller's own field.
 
 - `Composer`: `field`, a chat composer's own field in place of its text box, an editor for one. The composer gives it the box, grows with it to `maxRows`, then scrolls it.
 
