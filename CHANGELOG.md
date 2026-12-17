@@ -2,6 +2,14 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.65 (2026-12-17)
+
+A person with no name.
+
+- `Avatar` takes the person's `address`: with no letter in the name, the initials come from it ("ada.lovelace@" gives AL). It is never shown or said.
+- With no letter in either, the avatar shows the plain person icon in the person's own tint, no longer "?". The accessible name is as before.
+- `initialsOf` is `@coolms/ui-client`'s, exported from here as before; it takes the address as its second argument. `@coolms/ui-client` is 0.1.0-alpha.25.
+
 ## 0.1.0-alpha.64 (2026-12-17)
 
 The colours of file kinds.

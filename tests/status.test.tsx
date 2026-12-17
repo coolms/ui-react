@@ -91,10 +91,15 @@ describe('Avatar', () => {
         expect(initialsOf('Olga via')).toBe('OV');
     });
 
-    it('with no letter to show, "?": no name, a blank one, or signs only; its tint from the seed when given', () => {
+    it('with no letter to show, the plain person icon: no name, a blank one, or signs only; its tint from the seed when given', () => {
         render(<><Avatar name="" /><Avatar name="   " presence="online" /><Avatar name="--" /><Avatar name="Ada" tintSeed="u-1" /><Avatar name="Bo" tintSeed="u-1" /></>);
         const marks = screen.getAllByRole('img');
-        expect(marks.slice(0, 3).map((mark) => mark.textContent)).toEqual(['?', '?', '?']);
+        for (const mark of marks.slice(0, 3)) {
+            expect(mark).toHaveTextContent('');
+            expect(mark.querySelector('.cms-icon')).not.toBeNull();
+            // A person all the same: not the neutral look of an account that is gone.
+            expect(mark).not.toHaveClass('cms-avatar--deleted');
+        }
         expect(marks[0]).toHaveAccessibleName('?');
         expect(marks[1]).toHaveAccessibleName('?, online');
         const tint = (mark: HTMLElement) => [...mark.classList].find((name) => name.startsWith('cms-avatar--tint-'));
@@ -102,17 +107,24 @@ describe('Avatar', () => {
         expect(tint(marks[3]!)).toBe(`cms-avatar--tint-${String(tintOf('u-1'))}`);
     });
 
-    it("a person with no name is named by the host's label: it shows \"?\", and says the label with any state; a deleted account the same", () => {
+    it("a person with no name is named by the host's label: it shows the person icon, and says the label with any state; a deleted account the same", () => {
         render(<><Avatar name="" unnamedLabel="No name" /><Avatar name="  " unnamedLabel="No name" presence="away" /><Avatar name="" unnamedLabel="No name" deleted /><Avatar name="Ada" unnamedLabel="No name" /><Avatar name="" unnamedLabel="  " /></>);
         const marks = screen.getAllByRole('img');
         expect(marks[0]).toHaveAccessibleName('No name');
-        expect(marks[0]).toHaveTextContent('?');
+        expect(marks[0]).toHaveTextContent('');
         expect(marks[1]).toHaveAccessibleName('No name, away');
         expect(marks[2]).toHaveAccessibleName('No name');
         expect(marks[2]).toHaveClass('cms-avatar--deleted');
         // A name given is said as it is; a blank label is no label.
         expect(marks[3]).toHaveAccessibleName('Ada');
         expect(marks[4]).toHaveAccessibleName('?');
+    });
+
+    it('with no name the initials come from the address, which is not said; a name and a deleted account are as before', () => {
+        render(<><Avatar name="" address="ada.lovelace@example.test" unnamedLabel="No name" /><Avatar name="Bo" address="ada.lovelace@example.test" /><Avatar name="" address="ada@example.test" unnamedLabel="Gone" deleted /></>);
+        expect(screen.getByRole('img', { name: 'No name' })).toHaveTextContent('AL');
+        expect(screen.getByRole('img', { name: 'Bo' })).toHaveTextContent('B');
+        expect(screen.getByRole('img', { name: 'Gone' })).toHaveTextContent('');
     });
 
     it('picture, initials, presence', () => {

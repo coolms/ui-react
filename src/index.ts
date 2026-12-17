@@ -7,7 +7,8 @@ export { FileViewer, type FileViewerAction, type FileViewerConflict, type FileVi
 export { FilePicker, FilePickerDenied, FilePickerRestart, type FilePickerBudget, type FilePickerChoice, type FilePickerEntry, type FilePickerLabels, type FilePickerPage, type FilePickerProps, type FilePickerSpace } from './components/FilePicker.js';
 export { SectionHeader, type SectionAction, type SectionHeaderProps, type SectionMeta, type SectionPrimary } from './components/SectionHeader.js';
 export { Column, type ColumnProps } from './components/Column.js';
-export { PageHeader, TabStrip, Avatar, initialsOf, tintOf, type PageHeaderProps, type Tab, type TabStripProps, type AvatarProps, type AvatarPresence, type AvatarConnection } from './components/Structure.js';
+export { PageHeader, TabStrip, Avatar, tintOf, type PageHeaderProps, type Tab, type TabStripProps, type AvatarProps, type AvatarPresence, type AvatarConnection } from './components/Structure.js';
+export { initialsOf } from '@coolms/ui-client';
 export { FileTile, extensionLabel, type FileTilePreview, type FileTileProps } from './components/FileTile.js';
 export { Icon, ICON_NAMES, BOOTSTRAP_ICONS, FILE_KIND_ICONS, NamedIcon, iconForName, iconForFileKind, type IconName, type IconProps } from './components/Icon.js';
 export { AppShell, Badge, SearchField, SplitPanes, fitPanes, MailRow, ChatBubble, Composer, MAIL_ROW_LABELS, type MailRowLabels, type AppShellProps, type RailItem, type BadgeProps, type SearchFieldProps, type SplitPanesProps, type PaneSize, type Pane, type MailRowProps, type ChatBubbleProps, type ComposerProps } from './components/Workspace.js';
