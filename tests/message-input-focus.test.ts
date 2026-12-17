@@ -10,6 +10,8 @@ describe('the message input with the focus', () => {
     it('shows it by its edge, in a reply by the box\'s, and draws no ring', () => {
         expect(rules).toEqual([
             ['.cms-composer__input:focus', 'border-color: var(--cms-border-input-focus); outline: 2px solid transparent;'],
+            // A caller's own field: the box shows it for what is inside.
+            ['.cms-composer__input--own:focus-within', 'border-color: var(--cms-border-input-focus); outline: 2px solid transparent;'],
             ['.cms-composer--reply .cms-composer__input:focus', 'border-color: transparent;'],
             ['.cms-composer--reply:has(.cms-composer__input:focus)', 'border-color: var(--cms-border-input-focus);'],
         ]);
