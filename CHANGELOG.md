@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- `Composer`: `field`, a chat composer's own field in place of its text box, an editor for one. The composer gives it the box, grows with it to `maxRows`, then scrolls it.
+
 ## 0.1.0-alpha.62 (2026-12-17)
 
 `Composer` can leave Enter to a new line and send on Ctrl/Cmd+Enter.
