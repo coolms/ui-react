@@ -324,6 +324,18 @@ describe('Composer', () => {
         expect(replied).toHaveBeenCalledWith('Thanks');
     });
 
+    it('with Enter not sending, Enter starts a new line, Ctrl or Cmd with it sends, and Send says its key', async () => {
+        const sent = vi.fn();
+        render(<Chat sent={sent} enterSends={false} sendTitle="Send (Ctrl+Enter)" />);
+        const field = screen.getByRole('textbox', { name: 'Message Anna' });
+        await userEvent.type(field, 'Hello{Enter}there');
+        expect(field).toHaveValue('Hello\nthere');
+        expect(sent).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('title', 'Send (Ctrl+Enter)');
+        await userEvent.type(field, '{Control>}{Enter}{/Control}');
+        expect(sent).toHaveBeenCalledExactlyOnceWith('Hello\nthere');
+    });
+
     it('with Send in the field, draws it there only while there is something to send', async () => {
         const sent = vi.fn();
         render(<Chat sent={sent} sendInField leading={<button type="button">Add</button>} />);

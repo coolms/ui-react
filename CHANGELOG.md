@@ -2,6 +2,13 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.62 (2026-12-17)
+
+`Composer` can leave Enter to a new line and send on Ctrl/Cmd+Enter.
+
+- `Composer`: `enterSends`, whether Enter alone sends (by default in a chat composer, as before); without it Enter starts a new line and Ctrl/Cmd+Enter sends. `sendTitle` is what Send says under the pointer, its key for one.
+- vite 6.4.5 to 6.4.6 in the lockfile (an advisory about its development server; the build is the same).
+
 ## 0.1.0-alpha.61 (2026-12-16)
 
 `DayChooser`, one button that adds one of the offered days; an empty `PeriodField` opens near the host's day; on ui-client 0.1.0-alpha.23; the contract at design-tokens v0.46.0.
