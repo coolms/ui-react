@@ -449,16 +449,23 @@ export interface ComposerProps {
      * composer): the field takes the rest of the row.
      */
     readonly sendInField?: boolean;
+    /**
+     * Whether Enter alone sends: by default in a chat composer, and not in a reply box. Without it Enter starts a new line
+     * and Ctrl/Cmd+Enter sends.
+     */
+    readonly enterSends?: boolean;
+    /** What Send says under the pointer, its key for one ("Send (Ctrl+Enter)"); its name stays `sendLabel`. */
+    readonly sendTitle?: string;
 }
 
 /**
  * Writing a message: the text, attaching a file, sending, by the composer core of @coolms/ui-client (the admin's
  * messages decide the same way). In a chat composer Enter and Ctrl/Cmd+Enter send and Shift or Alt with Enter starts a
- * new line; in a reply box Enter is a new line and Ctrl/Cmd+Enter sends. A key while an input method is composing
+ * new line; in a reply box, and with `enterSends` off, Enter is a new line and Ctrl/Cmd+Enter sends. A key while an input method is composing
  * (Chinese, Japanese, Korean...) belongs to the composition and never sends. A chat field grows with what is written,
  * by its measured height, to `maxRows`, then scrolls.
  */
-export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className, maxRows = COMPOSER_MAX_ROWS, sendInField = false }: ComposerProps): ReactNode {
+export function Composer({ label, value, onChange, onSend, onAttach, placeholder, variant = 'chat', sendLabel = 'Send', attachLabel = 'Attach a file', leading, canSend, disabled = false, children, inputRef, className, maxRows = COMPOSER_MAX_ROWS, sendInField = false, enterSends = variant === 'chat', sendTitle }: ComposerProps): ReactNode {
     const id = useId();
     const sendable = !disabled && (canSend ?? offersSend({ text: value }));
     const field = useRef<HTMLTextAreaElement | null>(null);
@@ -503,7 +510,7 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
                 // keyCode 229: the composing key, on browsers that do not set isComposing.
                 const action = composerKey(
                     { key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey, alt: e.altKey, isComposing: e.nativeEvent.isComposing || e.keyCode === 229 },
-                    variant === 'chat',
+                    enterSends,
                 );
                 if (action !== 'send') return;
                 e.preventDefault();
@@ -521,7 +528,7 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
                 <div className="cms-composer__field">
                     {input}
                     {sendable ? (
-                        <button type="submit" className="cms-composer__send-inside" aria-label={sendLabel}>
+                        <button type="submit" className="cms-composer__send-inside" aria-label={sendLabel} title={sendTitle}>
                             <Icon name="send" size={18} />
                         </button>
                     ) : null}
@@ -530,11 +537,11 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
             {variant === 'reply' && leading !== undefined ? <div className="cms-composer__leading">{leading}</div> : null}
             {variant === 'reply' ? attach : null}
             {variant === 'chat' && sendInField ? null : variant === 'chat' ? (
-                <button type="submit" className="cms-composer__send-round" aria-label={sendLabel} disabled={!sendable}>
+                <button type="submit" className="cms-composer__send-round" aria-label={sendLabel} title={sendTitle} disabled={!sendable}>
                     <Icon name="send" />
                 </button>
             ) : (
-                <button type="submit" className="cms-button cms-button--chrome cms-composer__send" disabled={!sendable}>
+                <button type="submit" className="cms-button cms-button--chrome cms-composer__send" title={sendTitle} disabled={!sendable}>
                     {sendLabel} <Icon name="send" size={18} />
                 </button>
             )}
