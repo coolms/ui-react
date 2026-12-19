@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.67 (2026-12-19)
+
+- `@coolms/ui-client` is 0.1.0-alpha.28 (a save that succeeds ends in Read; nothing here changes), so an app that uses both installs one copy of it.
+
 ## 0.1.0-alpha.66 (2026-12-19)
 
 - `@coolms/ui-client` is 0.1.0-alpha.27 (it adds the page pinch and the view-only line; nothing here changes), so an app that uses both installs one copy of it.
