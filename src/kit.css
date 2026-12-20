@@ -662,7 +662,7 @@
 .cms-composer--reply .cms-composer__input:focus { border-color: transparent; }
 .cms-composer--reply:has(.cms-composer__input:focus) { border-color: var(--cms-border-input-focus); }
 .cms-composer__send-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--cms-radius-control); background: var(--cms-accent); color: var(--cms-accent-fg); cursor: pointer; }
-.cms-composer__send-round:disabled, .cms-composer__send:disabled { opacity: 0.55; cursor: not-allowed; }
+.cms-composer__send-round:disabled, .cms-composer__send:disabled, .cms-composer__send-inside:disabled { opacity: 0.55; cursor: not-allowed; }
 /* A phone's chat composer: the field takes the rest of the row, and Send sits inside it at its end, drawn only while
    there is something to send. The field keeps room for it so text never runs under it. */
 .cms-composer__field { position: relative; display: flex; flex: 1; min-width: 0; }
