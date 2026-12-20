@@ -938,6 +938,22 @@
           "d": "M12 14v7"
         }
       ]
+    },
+    "link": {
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M10 14l4-4"
+        },
+        {
+          "tag": "path",
+          "d": "M11 7.5l1.5-1.5a3.5 3.5 0 0 1 5 5L16 12.5"
+        },
+        {
+          "tag": "path",
+          "d": "M13 16.5L11.5 18a3.5 3.5 0 0 1-5-5L8 11.5"
+        }
+      ]
     }
   },
   "bootstrap": {
@@ -991,7 +1007,9 @@
     "emoji-smile": "smile",
     "pin": "pin",
     "pin-angle": "pin",
-    "pin-fill": "pin"
+    "pin-fill": "pin",
+    "link": "link",
+    "link-45deg": "link"
   },
   "fileKinds": {
     "$comment": "The server's file-kind icon ids (the file-kind table's semantic `icon`) to the kit's own. An id not here draws the blank file.",
