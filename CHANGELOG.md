@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.1.0-alpha.69 (2026-12-20)
+
+- `@coolms/ui-client` is 0.1.0-alpha.29 (the editor's frame message to leave for an address of the site; nothing here changes), so an app that uses both installs one copy of it.
+
 ## 0.1.0-alpha.68 (2026-12-20)
 
 - The icons have `link`, a chain, in the kit's stroke; the server's names `link` and `link-45deg` draw it. The chat's formatting bar takes it for Link.
