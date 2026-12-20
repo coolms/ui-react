@@ -352,19 +352,20 @@ describe('Composer', () => {
         expect(screen.queryByText('an editor')).toBeNull();
     });
 
-    it('with Send in the field, draws it there only while there is something to send', async () => {
+    it('with Send in the field, draws it there, enabled only while there is something to send', async () => {
         const sent = vi.fn();
         render(<Chat sent={sent} sendInField leading={<button type="button">Add</button>} />);
         const field = screen.getByRole('textbox', { name: 'Message Anna' });
         expect(field.closest('form')).toHaveClass('cms-composer--send-in-field');
-        expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
-        await userEvent.type(field, 'Hi');
         const send = screen.getByRole('button', { name: 'Send' });
+        expect(send).toBeDisabled();
         expect(send.parentElement).toBe(field.parentElement);
         expect(field.parentElement).toHaveClass('cms-composer__field');
+        await userEvent.type(field, 'Hi');
+        expect(send).toBeEnabled();
         await userEvent.click(send);
         expect(sent).toHaveBeenCalledWith('Hi');
-        expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
     });
 
     it('a chat field grows with what is written, by its measured height, to five rows and then scrolls', () => {

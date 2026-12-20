@@ -445,8 +445,8 @@ export interface ComposerProps {
     /** The most rows a chat field grows to as text is written, before it scrolls; 5 by default. */
     readonly maxRows?: number;
     /**
-     * A chat composer's Send drawn inside the field, at its end, and only while there is something to send (a phone's
-     * composer): the field takes the rest of the row.
+     * A chat composer's Send drawn inside the field, at its end, enabled while there is something to send: the field
+     * takes the rest of the row.
      */
     readonly sendInField?: boolean;
     /**
@@ -537,11 +537,9 @@ export function Composer({ label, value, onChange, onSend, onAttach, placeholder
             {variant === 'chat' && sendInField ? (
                 <div className="cms-composer__field">
                     {input}
-                    {sendable ? (
-                        <button type="submit" className="cms-composer__send-inside" aria-label={sendLabel} title={sendTitle}>
-                            <Icon name="send" size={18} />
-                        </button>
-                    ) : null}
+                    <button type="submit" className="cms-composer__send-inside" aria-label={sendLabel} title={sendTitle} disabled={!sendable}>
+                        <Icon name="send" size={18} />
+                    </button>
                 </div>
             ) : input}
             {variant === 'reply' && leading !== undefined ? <div className="cms-composer__leading">{leading}</div> : null}
