@@ -2,6 +2,10 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- `PaneToolbar`: an action that is off looks off, a destructive one too. Delete stayed in full red, and the others only turned a little greyer.
+
 ## 0.1.0-alpha.69 (2026-12-20)
 
 - `@coolms/ui-client` is 0.1.0-alpha.29 (the editor's frame message to leave for an address of the site; nothing here changes), so an app that uses both installs one copy of it.

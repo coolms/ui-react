@@ -908,7 +908,9 @@
 .cms-pane-toolbar__action:focus-visible { outline: 2px solid var(--cms-focus-ring); outline-offset: 1px; }
 .cms-pane-toolbar__action--bare { justify-content: center; width: var(--cms-row-height, 36px); padding: 0; }
 .cms-pane-toolbar__action[hidden] { display: none; }
-.cms-pane-toolbar__action[aria-disabled='true'] { color: var(--cms-text-muted); cursor: not-allowed; }
+/* Off: faded as a section header's action is, a destructive one too; the reason in the tooltip keeps its contrast. */
+.cms-pane-toolbar__action[aria-disabled='true'] { cursor: not-allowed; }
+.cms-pane-toolbar__action[aria-disabled='true']:not(.cms-pane-toolbar__action--primary) > :not(.cms-pane-toolbar__tip) { opacity: .55; }
 .cms-pane-toolbar__action.is-danger { color: var(--cms-danger-text); }
 /* The row's primary (a folder's Upload): the accent, as a section header's primary; it keeps it with its label hidden. */
 .cms-pane-toolbar__action--primary { background: var(--cms-accent); border-color: var(--cms-accent); color: var(--cms-accent-contrast); }
