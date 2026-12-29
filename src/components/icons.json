@@ -954,6 +954,102 @@
           "d": "M13 16.5L11.5 18a3.54 3.54 0 0 1-5-5L8 11.5"
         }
       ]
+    },
+    "bold": {
+      "note": "A letter B in a heavier stroke: the text it makes.",
+      "strokeWidth": 2.5,
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M7 5h5.5a3.5 3.5 0 0 1 0 7H7ZM7 12h6.5a3.5 3.5 0 0 1 0 7H7Z"
+        }
+      ]
+    },
+    "italic": {
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M10 5h7M7 19h7M13.5 5l-3 14"
+        }
+      ]
+    },
+    "strikethrough": {
+      "note": "A letter S with a line through its middle.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M4 12h16"
+        },
+        {
+          "tag": "path",
+          "d": "M16.5 8c-.4-1.9-2.1-3-4.5-3-2.6 0-4.5 1.3-4.5 3.4 0 .7.2 1.3.6 1.8"
+        },
+        {
+          "tag": "path",
+          "d": "M7 15.8c.5 2 2.4 3.2 5 3.2 2.8 0 4.8-1.3 4.8-3.5 0-.5-.1-.9-.3-1.3"
+        }
+      ]
+    },
+    "code": {
+      "note": "Code's angle brackets.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "m8 7-5 5 5 5M16 7l5 5-5 5"
+        }
+      ]
+    },
+    "list-bulleted": {
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M9 6h11M9 12h11M9 18h11"
+        },
+        {
+          "tag": "circle",
+          "cx": "4.5",
+          "cy": "6",
+          "r": "0.6"
+        },
+        {
+          "tag": "circle",
+          "cx": "4.5",
+          "cy": "12",
+          "r": "0.6"
+        },
+        {
+          "tag": "circle",
+          "cx": "4.5",
+          "cy": "18",
+          "r": "0.6"
+        }
+      ]
+    },
+    "list-numbered": {
+      "note": "Three lines, the first and the last with their numbers.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M10 6h10M10 12h10M10 18h10"
+        },
+        {
+          "tag": "path",
+          "d": "m3.5 5 1.5-1v5"
+        },
+        {
+          "tag": "path",
+          "d": "M3.3 15.9c.2-.8.8-1.4 1.7-1.4 1 0 1.7.6 1.7 1.5 0 1.4-3.3 2-3.4 4h3.5"
+        }
+      ]
+    },
+    "quote": {
+      "note": "Two quotation marks.",
+      "parts": [
+        {
+          "tag": "path",
+          "d": "M10 7H5v5.5h5V7Zm0 5.5c0 2.4-1.2 3.9-3.5 4.5M19 7h-5v5.5h5V7Zm0 5.5c0 2.4-1.2 3.9-3.5 4.5"
+        }
+      ]
     }
   },
   "bootstrap": {
@@ -1009,7 +1105,14 @@
     "pin-angle": "pin",
     "pin-fill": "pin",
     "link": "link",
-    "link-45deg": "link"
+    "link-45deg": "link",
+    "type-bold": "bold",
+    "type-italic": "italic",
+    "type-strikethrough": "strikethrough",
+    "code": "code",
+    "list-ul": "list-bulleted",
+    "list-ol": "list-numbered",
+    "quote": "quote"
   },
   "fileKinds": {
     "$comment": "The server's file-kind icon ids (the file-kind table's semantic `icon`) to the kit's own. An id not here draws the blank file.",

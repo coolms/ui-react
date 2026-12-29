@@ -22,6 +22,11 @@ describe('the server\'s icon names', () => {
         expect(iconForName('hash')).toBe('hash');
     });
 
+    it('the formatting of a short message has its icons, each its own', () => {
+        const names = ['type-bold', 'type-italic', 'type-strikethrough', 'code', 'link-45deg', 'list-ul', 'list-ol', 'quote'];
+        expect(names.map(iconForName)).toEqual(['bold', 'italic', 'strikethrough', 'code', 'link', 'list-bulleted', 'list-numbered', 'quote']);
+    });
+
     it('every name the contract lists for the Workspace has the kit\'s icon', () => {
         const listed = Object.entries((icons as { readonly icons: Readonly<Record<string, { readonly interfaces: readonly string[] }>> }).icons)
             .filter(([, entry]) => entry.interfaces.includes('workspace'))
