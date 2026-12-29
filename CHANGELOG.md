@@ -2,10 +2,11 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.70 (2026-12-30)
 
 - The icons have the formatting of a short message, in the kit's stroke: `bold`, `italic`, `strikethrough`, `code`, `list-bulleted`, `list-numbered`, `quote`. The server's names `type-bold`, `type-italic`, `type-strikethrough`, `code`, `list-ul`, `list-ol` and `quote` draw them.
 - `PaneToolbar`: an action that is off looks off, a destructive one too. Delete stayed in full red, and the others only turned a little greyer.
+- `@coolms/ui-client` is 0.1.0-alpha.37, so an app that uses both installs one copy of it.
 
 ## 0.1.0-alpha.69 (2026-12-20)
 
