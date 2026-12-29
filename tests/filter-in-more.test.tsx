@@ -210,7 +210,8 @@ describe('the filter in More', () => {
         expect(down).toEqual(up);
         expect(WIDTHS[up.indexOf(false)]).toBe(first);
         expect(up.lastIndexOf(true)).toBe(up.indexOf(false) - 1);
-    });
+        // Every width is laid out twice each way: more than the usual five seconds on a busy machine.
+    }, 30_000);
 
     it('it is measured again when the names\' font comes, and watches the bar, the icons and both names', () => {
         render(<Shell start="unread" />);

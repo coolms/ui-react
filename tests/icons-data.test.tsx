@@ -11,6 +11,7 @@ const TYPED: Record<IconName, true> = {
     download: true, print: true, 'open-separately': true, important: true, forward: true, refresh: true, 'file-code': true, 'mail-open': true, copy: true, user: true,
     'folder-plus': true, 'folder-x': true, 'user-check': true, 'user-x': true, upload: true, users: true, settings: true, hash: true, funnel: true, eye: true, 'eye-off': true,
     lock: true, smile: true, pin: true, link: true,
+    bold: true, italic: true, strikethrough: true, code: true, 'list-bulleted': true, 'list-numbered': true, quote: true,
     'file-blank': true, 'file-pdf': true, 'file-image': true, 'file-archive': true, 'file-audio': true, 'file-video': true, 'file-spreadsheet': true,
     'file-presentation': true, 'file-word': true, 'file-email': true, 'file-template': true,
 };
