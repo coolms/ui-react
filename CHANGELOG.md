@@ -2,6 +2,12 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- The chat field keeps one corner at any height. With two lines and more the round Send stood over the edge of the field.
+- `@coolms/ui-client` is 0.1.0-alpha.38, so an app that uses both installs one copy of it.
+- Demo: on a phone the message field of an open conversation stands above the section bar, not under it.
+
 ## 0.1.0-alpha.70 (2026-12-30)
 
 - The icons have the formatting of a short message, in the kit's stroke: `bold`, `italic`, `strikethrough`, `code`, `list-bulleted`, `list-numbered`, `quote`. The server's names `type-bold`, `type-italic`, `type-strikethrough`, `code`, `list-ul`, `list-ol` and `quote` draw them.

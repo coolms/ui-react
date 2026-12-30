@@ -46,7 +46,7 @@ body { margin: 0; background: var(--cms-bg); color: var(--cms-text); font-family
 .ws-chatrow__last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cms-text-muted); }
 .ws-chatrow__time { color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
 .ws-chatlist { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--cms-space-2); }
-.ws-convo { display: flex; flex-direction: column; height: 100%; background: var(--cms-bg); }
+.ws-convo { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--cms-bg); }
 .ws-convo__head { display: flex; align-items: center; gap: var(--cms-space-3); padding: var(--cms-space-3) var(--cms-space-6); border-bottom: 1px solid var(--cms-border); background: var(--cms-surface); }
 .ws-convo__who { flex: 1; }
 .ws-online { color: var(--cms-success-strong); font-size: var(--cms-font-size-meta); }
