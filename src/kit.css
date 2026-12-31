@@ -646,7 +646,9 @@
 /* Composer */
 .cms-composer { display: flex; align-items: center; gap: var(--cms-space-3); }
 .cms-composer__input { flex: 1; min-width: 0; resize: none; border: 1px solid var(--cms-border-input); border-radius: var(--cms-radius-field); background: var(--cms-input-bg); color: var(--cms-text); font: inherit; font-size: var(--cms-font-size-body-lg); }
-.cms-composer--chat .cms-composer__input { padding: var(--cms-space-3) var(--cms-space-4); border-radius: var(--cms-radius-pill); }
+/* The corner follows the round Send inside the field (36px, its inset around it): round ends at one line, and at more lines
+   Send stays within the corner, which a pill would cut away under it. */
+.cms-composer--chat .cms-composer__input { padding: var(--cms-space-3) var(--cms-space-4); border-radius: calc(18px + var(--cms-space-1)); }
 .cms-composer--chat { padding: var(--cms-space-3) var(--cms-space-5); border-top: 1px solid var(--cms-border); background: var(--cms-surface); }
 .cms-composer--reply { flex-wrap: wrap; padding: var(--cms-space-4); border: 1px solid var(--cms-border-input); border-radius: var(--cms-radius-card); background: var(--cms-surface); }
 .cms-composer--reply .cms-composer__title { flex-basis: 100%; color: var(--cms-text-muted); font-size: var(--cms-font-size-meta); }
