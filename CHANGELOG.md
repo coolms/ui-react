@@ -2,7 +2,7 @@
 
 All notable changes to `@coolms/ui-react` are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.1.0-alpha.71 (2026-12-31)
 
 - The chat field keeps one corner at any height. With two lines and more the round Send stood over the edge of the field.
 - `@coolms/ui-client` is 0.1.0-alpha.38, so an app that uses both installs one copy of it.
